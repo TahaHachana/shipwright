@@ -1,0 +1,14 @@
+# CMake build directories (cmake -B build, and the presets in stage 7)
+/build/
+/out/
+
+# Generated for editors and clangd; regenerate with CMake
+/compile_commands.json
+/.cache/
+
+# Editor and OS clutter belongs in your global gitignore
+# (git config --global core.excludesFile ~/.config/git/ignore).
+
+# vcpkg manifest mode installs dependencies into the build directory; a
+# vcpkg_installed/ here means someone ran vcpkg install by hand.
+/vcpkg_installed/

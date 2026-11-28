@@ -1,0 +1,15 @@
+version: 2
+updates:
+  # vcpkg: moves "builtin-baseline" in vcpkg.json to a newer vcpkg commit,
+  # which updates Catch2 and CLI11. Overlay ports (ports/anyascii) aren't
+  # covered: update their REF and SHA512 by hand (see CONTRIBUTING.md).
+  - package-ecosystem: vcpkg
+    directory: /
+    schedule:
+      interval: weekly
+
+  # Versions of the actions used in .github/workflows
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

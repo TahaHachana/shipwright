@@ -1,0 +1,57 @@
+.TH SLUG 1 2026-11-28 "slug 0.1.0" "User Commands"
+.SH NAME
+slug \- turn text into clean, URL-friendly slugs
+.SH SYNOPSIS
+.B slug
+.RI [ OPTIONS ]
+.RI [ TEXT ...]
+.SH DESCRIPTION
+.B slug
+transliterates
+.I TEXT
+to ASCII, lowercases it, and joins its words (runs of ASCII letters and
+digits) with a separator. Several
+.I TEXT
+arguments are joined with spaces. Without any, each line of standard input
+is slugified and printed on its own line.
+.SH OPTIONS
+.TP
+.BR \-s ", " \-\-sep " " \fICHAR\fR
+Separator between words: one ASCII punctuation character. Default:
+.BR \- .
+.TP
+.BR \-m ", " \-\-max " " \fIN\fR
+Maximum slug length, cut at the last word boundary that fits.
+.TP
+.BR \-k ", " \-\-keep\-case
+Keep the original letter case.
+.TP
+.BR \-h ", " \-\-help
+Print a short help and exit.
+.TP
+.BR \-V ", " \-\-version
+Print the version and exit.
+.TP
+.B \-\-
+End of options: every following argument is text.
+.SH EXIT STATUS
+.TP
+.B 0
+Success.
+.TP
+.B 1
+An I/O error or an allocation failure.
+.TP
+.B 2
+Invalid usage: unknown option, invalid separator or length.
+.SH EXAMPLES
+.nf
+$ slug "Hello, World!"
+hello\-world
+$ slug \-\-sep _ \-\-max 9 "one two three"
+one_two
+$ printf 'Crème Brûlée\en' | slug
+creme\-brulee
+.fi
+.SH SEE ALSO
+https://github.com/your-user/slug

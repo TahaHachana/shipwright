@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Cancel an older run of the same branch/PR when a new commit arrives.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # The vcpkg commit pinned as "builtin-baseline" in vcpkg.json.
+  VCPKG_COMMIT: ba33ef1a2fb3c6519e819cd767bb8fd1677f1323
+
+jobs:
+  lint:
+    name: Format & clang-tidy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0
+      # Clones vcpkg at that commit, sets VCPKG_ROOT, and caches the built
+      # packages between runs.
+      - uses: lukka/run-vcpkg@v11.6
+        with:
+          vcpkgGitCommitId: ${{ env.VCPKG_COMMIT }}
+      - name: clang-format
+        run: >
+          uvx --from clang-format==23.1.5 clang-format --dry-run --Werror
+          include/slug/*.hpp src/*.cpp src/*.hpp cli/*.cpp tests/*.cpp
+      - name: clang-tidy
+        run: |
+          cmake --preset dev
+          uvx --from clang-tidy==23.1.4 clang-tidy -p build/dev src/slug.cpp cli/main.cpp
+
+  test:
+    name: Test (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Linux GCC, os: ubuntu-latest, cxx: g++ }
+          - { name: Linux Clang, os: ubuntu-latest, cxx: clang++ }
+          - { name: macOS Clang, os: macos-latest, cxx: clang++ }
+          - { name: Windows MSVC, os: windows-latest, cxx: cl }
+    env:
+      CXX: ${{ matrix.cxx }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: lukka/run-vcpkg@v11.6
+        with:
+          vcpkgGitCommitId: ${{ env.VCPKG_COMMIT }}
+      # configure + build (warnings are errors) + test, as defined in CMakePresets.json
+      - run: cmake --workflow --preset dev
+
+  sanitizers:
+    name: AddressSanitizer + UBSan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: lukka/run-vcpkg@v11.6
+        with:
+          vcpkgGitCommitId: ${{ env.VCPKG_COMMIT }}
+      - run: cmake --preset asan
+      - run: cmake --build --preset asan
+      - run: ctest --preset asan
+
+  oldest-cmake:
+    name: Oldest supported CMake (3.25)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0
+      - uses: lukka/run-vcpkg@v11.6
+        with:
+          vcpkgGitCommitId: ${{ env.VCPKG_COMMIT }}
+      - run: uvx --from cmake==3.25.2 cmake --version
+      - run: uvx --from cmake==3.25.2 cmake --workflow --preset dev

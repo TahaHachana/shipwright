@@ -1,0 +1,105 @@
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+*"]
+
+permissions:
+  contents: read
+
+env:
+  # The vcpkg commit pinned as "builtin-baseline" in vcpkg.json.
+  VCPKG_COMMIT: ba33ef1a2fb3c6519e819cd767bb8fd1677f1323
+
+jobs:
+  source:
+    name: Source tarball
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tag matches project(VERSION) and the vcpkg port
+        run: |
+          version="$(sed -n 's/^  VERSION \([0-9.]*\)$/\1/p' CMakeLists.txt)"
+          port="$(jq -r .version ports/slug/vcpkg.json)"
+          if [ "v$version" != "$GITHUB_REF_NAME" ] || [ "$port" != "$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME, CMakeLists.txt ($version) and ports/slug ($port) disagree"
+            exit 1
+          fi
+      - name: git archive
+        run: |
+          name="slug-${GITHUB_REF_NAME#v}"
+          git archive --format=tar.gz --prefix="$name/" -o "$name.tar.gz" "$GITHUB_REF_NAME"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: source
+          path: slug-*.tar.gz
+          if-no-files-found: error
+
+  binaries:
+    name: CLI (${{ matrix.target }})
+    needs: source
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - { os: ubuntu-latest, target: linux-x86_64 }
+          - { os: macos-latest, target: macos-arm64 }
+          - { os: windows-latest, target: windows-x86_64 }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: lukka/run-vcpkg@v11.6
+        with:
+          vcpkgGitCommitId: ${{ env.VCPKG_COMMIT }}
+      - run: cmake --preset release
+      - run: cmake --build --preset release
+      - run: ctest --preset release
+      # Only the "cli" install component: the program, its manual page and
+      # the licenses. Library users get slug through vcpkg (ports/slug).
+      - name: Install and archive
+        shell: bash
+        run: |
+          name="slug-$GITHUB_REF_NAME-${{ matrix.target }}"
+          cmake --install build/release --config Release --component cli --prefix "$name"
+          if [[ "$RUNNER_OS" == "Windows" ]]; then 7z a "$name.zip" "$name"; else tar czf "$name.tar.gz" "$name"; fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cli-${{ matrix.target }}
+          path: |
+            slug-*.tar.gz
+            slug-*.zip
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub release
+    needs: [source, binaries]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # needed to create the release
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        working-directory: dist
+        run: sha256sum -- * > SHA256SUMS
+      - name: Release notes from CHANGELOG.md
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          # Print the lines between "## [<version>]" and the next "## [" heading,
+          # skipping the "[x.y.z]: https://..." link definitions at the bottom.
+          awk -v heading="## [$version]" '
+            index($0, "## [") == 1 { if (found) exit; found = (index($0, heading) == 1); next }
+            found && !/^\[[^]]*\]: /
+          ' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then
+            echo "::error::No CHANGELOG.md section for $version"
+            exit 1
+          fi
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" dist/*
+          --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md

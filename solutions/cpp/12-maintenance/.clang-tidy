@@ -1,0 +1,30 @@
+# Run with the pinned version, after configuring the "dev" preset (which writes
+# build/dev/compile_commands.json):
+#   uvx --from clang-tidy==23.1.4 clang-tidy -p build/dev src/slug.cpp cli/main.cpp
+Checks: >
+  bugprone-*,
+  cert-*,
+  clang-analyzer-*,
+  cppcoreguidelines-*,
+  misc-*,
+  modernize-*,
+  performance-*,
+  portability-*,
+  readability-*,
+  -bugprone-easily-swappable-parameters,
+  -cppcoreguidelines-avoid-magic-numbers,
+  -cppcoreguidelines-pro-bounds-avoid-unchecked-container-access,
+  -misc-include-cleaner,
+  -modernize-use-trailing-return-type,
+  -portability-avoid-pragma-once,
+  -readability-identifier-length,
+  -readability-magic-numbers
+# Why those are off:
+# - avoid-unchecked-container-access: our few operator[] uses are checked on
+#   the line before; .at() would only check twice.
+# - avoid-pragma-once: every compiler we support (GCC, Clang, MSVC) has it.
+# - use-trailing-return-type: a style choice, and not ours.
+# - magic numbers, identifier length, swappable parameters, include-cleaner:
+#   noise for a codebase this small.
+WarningsAsErrors: "*"
+HeaderFilterRegex: "(include|src)/"
