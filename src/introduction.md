@@ -48,7 +48,7 @@ track, then the Go track, and compare how two communities solve the same problem
 | Go      | ✅ complete  |
 | Haskell | 🚧 planned   |
 | F#      | 🚧 planned   |
-| Python  | 🚧 planned   |
+| Python  | ✅ complete  |
 | V       | 🚧 planned   |
 
 ## Learning by doing
