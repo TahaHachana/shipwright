@@ -16,7 +16,8 @@ series of CodeCrafters-style stages with hints, tested solutions and a
 | Go | complete |
 | Python | complete |
 | F# | complete |
-| C, C++, Haskell, V | planned |
+| C | complete |
+| C++, Haskell, V | planned |
 
 ## Read it
 

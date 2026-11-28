@@ -43,7 +43,7 @@ track, then the Go track, and compare how two communities solve the same problem
 | Track   | Status       |
 |---------|--------------|
 | Rust    | ✅ complete  |
-| C       | 🚧 planned   |
+| C       | ✅ complete  |
 | C++     | 🚧 planned   |
 | Go      | ✅ complete  |
 | Haskell | 🚧 planned   |
