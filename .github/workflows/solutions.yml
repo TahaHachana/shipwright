@@ -28,6 +28,30 @@ jobs:
       - run: bash -n verify/shipwright-verify verify/lib.sh verify/*/*.sh
       - run: shellcheck --shell=bash --severity=warning verify/shipwright-verify verify/lib.sh verify/*/*.sh
 
+  action-refs:
+    name: Action references exist
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # actionlint can't tell whether a tag like @v10 actually exists, and
+      # readers copy these workflows into their own projects.
+      - name: Every action reference resolves to a tag or branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          status=0
+          refs=$(grep -rhoE 'uses: *[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+@[A-Za-z0-9_./-]+' .github solutions --include='*.yml' |
+            sed 's/uses: *//' | sort -u)
+          for ref in $refs; do
+            repo=$(cut -d/ -f1-2 <<<"${ref%@*}"); version=${ref#*@}
+            if ! gh api "repos/$repo/git/ref/tags/$version" --silent 2>/dev/null &&
+               ! gh api "repos/$repo/git/ref/heads/$version" --silent 2>/dev/null; then
+              echo "::error::$ref does not exist"
+              status=1
+            fi
+          done
+          exit $status
+
   vectors:
     name: Vectors in sync
     runs-on: ubuntu-latest
@@ -183,7 +207,7 @@ jobs:
       UV_LOCKED: "1"
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.0
         with:
           enable-cache: true
           cache-dependency-glob: solutions/python/${{ matrix.dir }}/.python-version
@@ -214,6 +238,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.0
       - run: uv run --locked main.py
         working-directory: solutions/python/consumer

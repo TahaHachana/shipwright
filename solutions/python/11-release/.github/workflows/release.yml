@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.0
       - name: Tag matches pyproject.toml
         run: |
           version="$(uv version --short)"
@@ -46,7 +46,7 @@ jobs:
           name: dist
           path: dist/
       # Also uploads PEP 740 attestations (signed provenance) by default.
-      - uses: pypa/gh-action-pypi-publish@v1
+      - uses: pypa/gh-action-pypi-publish@release/v1
 
   github-release:
     name: Create GitHub release
