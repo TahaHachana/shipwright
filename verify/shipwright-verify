@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Check your work for one stage of a Shipwright track.
+#
+#   shipwright-verify <track> <stage>      e.g.  shipwright-verify rust 3
+#
+# Run it from the root of YOUR project. Set SHIPWRIGHT_CI=1 to skip checks
+# that need a git history or a remote (used to test the reference solutions).
+set -uo pipefail
+
+SHIPWRIGHT_ROOT="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
+export SHIPWRIGHT_ROOT
+
+usage() {
+    echo "usage: shipwright-verify <track> <stage>"
+    echo
+    echo "tracks: $(cd "$SHIPWRIGHT_ROOT/verify" && ls -d */ 2>/dev/null | tr -d / | tr '\n' ' ')"
+    exit 2
+}
+
+[[ $# -eq 2 ]] || usage
+track="$1"
+[[ "$2" =~ ^[0-9]+$ ]] || usage
+stage=$(printf '%02d' "$((10#$2))")
+script="$SHIPWRIGHT_ROOT/verify/$track/stage-$stage.sh"
+[[ -f "$script" ]] || { echo "No checks for track '$track' stage $stage."; usage; }
+
+# shellcheck source=lib.sh
+source "$SHIPWRIGHT_ROOT/verify/lib.sh"
+# shellcheck disable=SC1090  # the track is chosen at runtime
+[[ -f "$SHIPWRIGHT_ROOT/verify/$track/common.sh" ]] && source "$SHIPWRIGHT_ROOT/verify/$track/common.sh"
+
+printf '%sShipwright · %s · stage %s%s\n' "$BOLD" "$track" "$stage" "$RESET"
+printf '%sproject: %s%s\n' "$DIM" "$PWD" "$RESET"
+# shellcheck disable=SC1090
+source "$script"
+summary
