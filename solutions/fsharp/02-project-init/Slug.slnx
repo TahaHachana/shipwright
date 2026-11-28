@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Slug.Cli/Slug.Cli.fsproj" />
+    <Project Path="src/Slug/Slug.fsproj" />
+  </Folder>
+</Solution>

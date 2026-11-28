@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- Packaged as a .NET tool: dotnet tool install -g YourHandle.Slug.Cli -->
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>slug</ToolCommandName>
+    <PackageId>YourHandle.Slug.Cli</PackageId>
+    <Description>The slug command: turn any text into a clean, URL-friendly slug.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="Program.fs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Argu" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Slug\Slug.fsproj" />
+  </ItemGroup>
+
+</Project>

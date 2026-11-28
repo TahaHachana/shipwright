@@ -1,0 +1,22 @@
+version: 2
+updates:
+  # NuGet packages (Directory.Packages.props, lock files) and local .NET tools
+  # (dotnet-tools.json)
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      # FSharp.Core is a deliberate floor for library users (stage 5), not a
+      # version to keep current. Raise it by hand when you need to.
+      - dependency-name: FSharp.Core
+    groups:
+      # One PR for all minor/patch bumps instead of one per package.
+      nuget-minor:
+        update-types: [minor, patch]
+
+  # Versions of the actions used in .github/workflows
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

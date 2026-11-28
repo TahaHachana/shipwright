@@ -1,0 +1,47 @@
+<!-- MSBuild imports this file into every project below this directory:
+     settings shared by the whole solution live here, once. -->
+<Project>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Version>0.2.0</Version>
+    <Authors>Your Name</Authors>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/your-user/slug</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/your-user/slug</RepositoryUrl>
+    <PackageTags>slug;slugify;url;permalink;fsharp</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Write packages.lock.json for every project: the exact resolved versions. -->
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <!-- The SDK's implicit FSharp.Core reference gets no version under central
+         package management; reference it explicitly instead (below). -->
+    <DisableImplicitFSharpCoreReference>true</DisableImplicitFSharpCoreReference>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Packaging">
+    <!-- SourceLink (built into the SDK): debuggers can fetch the exact source
+         of a packaged build from GitHub. Symbols ship in a separate .snupkg. -->
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <!-- Reproducible paths in CI builds (GitHub Actions sets GITHUB_ACTIONS). -->
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(IsPackable)' != 'false'">
+    <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+
+  <PropertyGroup Label="Code quality">
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- Opt-in warnings: 1182 = unused variables, 3390 = malformed XML doc comments. -->
+    <WarnOn>$(WarnOn);1182;3390</WarnOn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FSharp.Core" />
+  </ItemGroup>
+
+</Project>

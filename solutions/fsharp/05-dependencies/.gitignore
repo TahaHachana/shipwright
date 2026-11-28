@@ -1,0 +1,14 @@
+# Build output
+bin/
+obj/
+
+# Packages created by dotnet pack (stage 10)
+/artifacts/
+*.nupkg
+*.snupkg
+
+# Test results
+TestResults/
+
+# Editor and OS clutter belongs in your global gitignore
+# (git config --global core.excludesFile ~/.config/git/ignore).

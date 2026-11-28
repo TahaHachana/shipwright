@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Cancel an older run of the same branch/PR when a new commit arrives.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+
+jobs:
+  format:
+    name: Format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - run: dotnet tool restore
+      - run: dotnet fantomas --check .
+
+  test:
+    name: Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+          cache: true # NuGet packages, keyed on packages.lock.json
+          cache-dependency-path: "**/packages.lock.json"
+      # Fail if a packages.lock.json is out of date instead of updating it.
+      - run: dotnet restore --locked-mode
+      - run: dotnet build --no-restore
+      - run: dotnet test --no-build
+
+  oldest-sdk:
+    name: Oldest supported SDK (10.0.100)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # global.json accepts any 10.0 SDK from 10.0.100 on: prove the oldest works.
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.100
+      # The runner has newer SDKs preinstalled, and rollForward: latestFeature
+      # would pick one of them. Pin exactly 10.0.100 for this job only.
+      - name: Pin SDK 10.0.100
+        run: |
+          echo '{ "sdk": { "version": "10.0.100", "rollForward": "disable" } }' > global.json
+          test "$(dotnet --version)" = 10.0.100
+      - run: dotnet test
