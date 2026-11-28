@@ -1,0 +1,100 @@
+[project]
+# Distribution names on PyPI are first come, first served, and `slug` is taken.
+# Prefix yours with your handle; `import slug` keeps working thanks to
+# [tool.uv.build-backend] module-name below.
+name = "yourhandle-slug"
+version = "0.2.0"
+description = "Turn any text into a clean, URL-friendly slug"
+readme = "README.md"
+authors = [
+    { name = "Your Name", email = "you@example.com" }
+]
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["slug", "slugify", "url", "permalink", "text"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Text Processing",
+    "Typing :: Typed",
+]
+requires-python = ">=3.11"
+dependencies = [
+    "anyascii>=0.3.3",
+]
+
+[project.urls]
+Homepage = "https://github.com/your-user/slug"
+Issues = "https://github.com/your-user/slug/issues"
+Changelog = "https://github.com/your-user/slug/blob/main/CHANGELOG.md"
+
+[project.scripts]
+# Installing the package creates a `slug` command that calls slug.cli.main().
+slug = "slug.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+# The import name differs from the distribution name.
+module-name = "slug"
+# Ship the tests and changelog in the source distribution, so that downstream
+# packagers (Linux distributions, conda-forge) can run the tests.
+source-include = ["tests/**", "CHANGELOG.md"]
+
+# TestPyPI, for practising: `uv publish --index testpypi`. `explicit` means
+# packages only come from it when a source says so, never by accident.
+[[tool.uv.index]]
+name = "testpypi"
+url = "https://test.pypi.org/simple/"
+publish-url = "https://test.pypi.org/legacy/"
+explicit = true
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[tool.pytest]
+testpaths = ["src", "tests"]
+# Also run the >>> examples in docstrings as tests.
+addopts = ["--doctest-modules"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+# Start from a broad, popular selection; see https://docs.astral.sh/ruff/rules/
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes: unused imports, undefined names
+    "I",        # isort: import order
+    "UP",       # pyupgrade: modern syntax for our requires-python
+    "B",        # flake8-bugbear: likely bugs
+    "SIM",      # flake8-simplify
+    "RUF",      # ruff's own rules
+    "D",        # pydocstyle: docstrings
+    "PT",       # flake8-pytest-style
+    "EM",       # error messages built outside the exception call
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"  # Args:/Returns:/Raises: sections, as in our docstrings
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D"]  # test names are their documentation
+
+[tool.mypy]
+strict = true

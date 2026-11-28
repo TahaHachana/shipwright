@@ -1,0 +1,20 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- `slugify` turns text into URL-friendly slugs, with `separator`, `max_len`
+  and `keep_case` options.
+- `InvalidSeparatorError` for separators that are not ASCII punctuation.
+- Transliteration of non-ASCII letters (`Crème` → `creme`).
+- The `slug` command-line tool (also `python -m slug`), reading arguments or
+  standard input.
+- Type hints for the whole package (`py.typed`).
+
+[Unreleased]: https://github.com/your-user/slug/commits/main

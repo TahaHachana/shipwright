@@ -1,0 +1,17 @@
+version: 2
+updates:
+  # Python dependencies in pyproject.toml / uv.lock
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      # One PR for all minor/patch bumps instead of one per package.
+      python-minor:
+        update-types: [minor, patch]
+
+  # Versions of the actions used in .github/workflows
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

@@ -1,0 +1,17 @@
+# Virtual environment created by uv
+/.venv/
+
+# Bytecode and tool caches
+__pycache__/
+*.py[cod]
+/.pytest_cache/
+/.mypy_cache/
+/.ruff_cache/
+/.coverage
+/htmlcov/
+
+# Build output (uv build)
+/dist/
+
+# Editor and OS clutter belongs in your global gitignore
+# (git config --global core.excludesFile ~/.config/git/ignore).

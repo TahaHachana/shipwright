@@ -1,0 +1,28 @@
+[project]
+name = "blog-permalinks"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["yourhandle-slug"]
+
+[tool.uv]
+package = false  # an application, not a library: nothing to build or publish
+
+# Pick ONE source for yourhandle-slug (see stage 10, task 10.5):
+#
+# 1. From TestPyPI, for this package only; its dependencies (anyascii) still
+#    come from PyPI, where they actually are:
+#      [tool.uv.sources]
+#      yourhandle-slug = { index = "testpypi" }
+#
+#      [[tool.uv.index]]
+#      name = "testpypi"
+#      url = "https://test.pypi.org/simple/"
+#      explicit = true
+#
+# 2. From source, straight from GitHub, pinned to a tag:
+#      [tool.uv.sources]
+#      yourhandle-slug = { git = "https://github.com/your-user/slug", tag = "v0.1.0" }
+#
+# 3. From a local checkout (used here):
+[tool.uv.sources]
+yourhandle-slug = { path = "../10-publishing" }
