@@ -1,0 +1,24 @@
+[book]
+title = "Shipwright"
+description = "Build and ship an open source project end to end: environment, git, tests, CI, packaging and releases — in Rust, C, C++, Go, Haskell, F#, Python and V."
+authors = ["Taha Hachana"]
+language = "en"
+src = "src"
+
+[rust]
+edition = "2024"
+
+[output.html]
+git-repository-url = "https://github.com/TahaHachana/shipwright"
+edit-url-template = "https://github.com/TahaHachana/shipwright/edit/main/{path}"
+site-url = "/shipwright/"
+additional-css = ["theme/shipwright.css"]
+default-theme = "light"
+preferred-dark-theme = "navy"
+
+[output.html.playground]
+runnable = false
+
+[output.html.fold]
+enable = true
+level = 1

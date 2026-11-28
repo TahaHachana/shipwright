@@ -1,0 +1,45 @@
+/* Task, hint and solution blocks used on every stage page. */
+
+details.hint,
+details.solution {
+    margin: 0.75em 0;
+    border: 1px solid var(--quote-border);
+    border-left-width: 4px;
+    border-radius: 4px;
+    padding: 0.25em 1em;
+    background: var(--quote-bg);
+}
+
+details.hint { border-left-color: #d29922; }
+details.solution { border-left-color: #2f81f7; }
+
+details.hint > summary,
+details.solution > summary {
+    cursor: pointer;
+    font-weight: 600;
+    padding: 0.4em 0;
+}
+
+details.hint > summary::before { content: "💡 "; }
+details.solution > summary::before { content: "🔑 "; }
+
+details[open] > summary { margin-bottom: 0.5em; }
+
+/* "Check your work" box */
+.checkpoint {
+    margin: 1.5em 0;
+    border: 1px solid #2da44e;
+    border-left-width: 4px;
+    border-radius: 4px;
+    padding: 0.5em 1em;
+}
+
+.checkpoint > p:first-child { margin-top: 0.5em; font-weight: 600; }
+
+/* Stage header "goal / why" panel */
+.stage-goal {
+    border-radius: 4px;
+    padding: 0.5em 1em;
+    margin: 1em 0 1.5em;
+    background: var(--theme-hover);
+}

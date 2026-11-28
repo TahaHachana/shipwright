@@ -1,0 +1,5 @@
+# mdbook output
+/book/
+
+# Build output of the reference solutions
+target/
