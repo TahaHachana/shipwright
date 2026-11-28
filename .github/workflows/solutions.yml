@@ -36,7 +36,7 @@ jobs:
       - name: Every copy of vectors.json matches the spec
         run: |
           status=0
-          for f in solutions/rust/*/crates/slug/tests/data/vectors.json solutions/go/*/testdata/vectors.json; do
+          for f in solutions/rust/*/crates/slug/tests/data/vectors.json solutions/go/*/testdata/vectors.json solutions/python/*/tests/data/vectors.json; do
             cmp -s "$f" src/spec/vectors.json || { echo "::error file=$f::differs from src/spec/vectors.json"; status=1; }
           done
           exit $status
@@ -156,3 +156,64 @@ jobs:
           go-version-file: solutions/go/consumer/go.mod
       - run: go run .
         working-directory: solutions/go/consumer
+
+  python:
+    name: Python · stage ${{ matrix.stage }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { stage: 1, dir: 01-dev-environment, prev: "" }
+          - { stage: 2, dir: 02-project-init, prev: 01-dev-environment }
+          - { stage: 3, dir: 03-library, prev: 02-project-init }
+          - { stage: 4, dir: 04-unit-tests, prev: 03-library }
+          - { stage: 5, dir: 05-dependencies, prev: 04-unit-tests }
+          - { stage: 6, dir: 06-cli, prev: 05-dependencies }
+          - { stage: 7, dir: 07-code-quality, prev: 06-cli }
+          - { stage: 8, dir: 08-docs, prev: 07-code-quality }
+          - { stage: 9, dir: 09-ci, prev: 08-docs }
+          - { stage: 10, dir: 10-publishing, prev: 09-ci }
+          - { stage: 11, dir: 11-release, prev: 10-publishing }
+          - { stage: 12, dir: 12-maintenance, prev: 11-release }
+    defaults:
+      run:
+        working-directory: solutions/python/${{ matrix.dir }}
+    env:
+      UV_LOCKED: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+          cache-dependency-glob: solutions/python/${{ matrix.dir }}/.python-version
+      - name: Tests
+        if: matrix.stage >= 4 # pytest arrives in stage 4
+        run: uv run pytest
+      - name: ruff and mypy
+        if: matrix.stage >= 7
+        run: |
+          uv run ruff format --check .
+          uv run ruff check .
+          uv run mypy src tests
+      - name: Passes its own stage's checks
+        run: ../../../verify/shipwright-verify python ${{ matrix.stage }}
+      - name: The previous snapshot fails this stage's checks
+        if: matrix.prev != ''
+        working-directory: solutions/python/${{ matrix.prev }}
+        env:
+          UV_LOCKED: "0"
+        run: |
+          if ../../../verify/shipwright-verify python ${{ matrix.stage }}; then
+            echo "::error::stage ${{ matrix.stage }} checks pass on ${{ matrix.prev }}, so they test nothing new"
+            exit 1
+          fi
+
+  python-consumer:
+    name: Python · consumer project
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+      - run: uv run --locked main.py
+        working-directory: solutions/python/consumer
