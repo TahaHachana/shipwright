@@ -1,0 +1,73 @@
+# cmake -DINPUT=vectors.json -DOUTPUT=vectors.inc -P gen_vectors.cmake
+#
+# Writes the spec vectors as C initializers, using CMake's built-in JSON
+# support (string(JSON), CMake 3.19+).
+
+function(c_string out value)
+  string(REPLACE "\\" "\\\\" value "${value}")
+  string(REPLACE "\"" "\\\"" value "${value}")
+  string(REPLACE "\n" "\\n" value "${value}")
+  string(REPLACE "\t" "\\t" value "${value}")
+  set(${out} "\"${value}\"" PARENT_SCOPE)
+endfunction()
+
+function(c_char out value)
+  if(value STREQUAL "'" OR value STREQUAL "\\")
+    set(value "\\${value}")
+  endif()
+  set(${out} "'${value}'" PARENT_SCOPE)
+endfunction()
+
+# json_get(<out> <default> <path>...): a value, or <default> if it is missing.
+function(json_get out default)
+  string(JSON value ERROR_VARIABLE error GET "${json}" ${ARGN})
+  if(NOT error STREQUAL "NOTFOUND")
+    set(value "${default}")
+  endif()
+  set(${out} "${value}" PARENT_SCOPE)
+endfunction()
+
+file(READ "${INPUT}" json)
+set(c "/* Generated from vectors.json by gen_vectors.cmake. Do not edit. */\n\n")
+
+string(APPEND c "static const struct vector vectors[] = {\n")
+string(JSON count LENGTH "${json}" cases)
+math(EXPR last "${count} - 1")
+foreach(i RANGE ${last})
+  json_get(name "" cases ${i} name)
+  json_get(input "" cases ${i} input)
+  json_get(expected "" cases ${i} expected)
+  json_get(separator "-" cases ${i} options separator)
+  json_get(max_len SLUG_NO_MAX_LEN cases ${i} options max_len)
+  json_get(keep_case OFF cases ${i} options keep_case)
+  json_get(unicode OFF cases ${i} unicode)
+  c_string(name "${name}")
+  c_string(input "${input}")
+  c_string(expected "${expected}")
+  c_char(separator "${separator}")
+  # string(JSON) returns JSON booleans as ON/OFF.
+  if(keep_case)
+    set(keep_case true)
+  else()
+    set(keep_case false)
+  endif()
+  if(unicode)
+    set(unicode true)
+  else()
+    set(unicode false)
+  endif()
+  string(APPEND c "    {${name}, ${input}, ${separator}, ${max_len}, ${keep_case}, ${expected}, ${unicode}},\n")
+endforeach()
+string(APPEND c "};\n\n")
+
+string(APPEND c "static const char *const invalid_separators[] = {\n")
+string(JSON count LENGTH "${json}" invalid_separators)
+math(EXPR last "${count} - 1")
+foreach(i RANGE ${last})
+  string(JSON separator GET "${json}" invalid_separators ${i})
+  c_string(separator "${separator}")
+  string(APPEND c "    ${separator},\n")
+endforeach()
+string(APPEND c "};\n")
+
+file(WRITE "${OUTPUT}" "${c}")

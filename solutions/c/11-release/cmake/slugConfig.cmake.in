@@ -1,0 +1,5 @@
+# Loaded by find_package(slug). Defines the imported target slug::slug.
+@PACKAGE_INIT@
+
+include("${CMAKE_CURRENT_LIST_DIR}/slugTargets.cmake")
+check_required_components(slug)

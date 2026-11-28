@@ -1,0 +1,8 @@
+# clang-format output differs between LLVM releases: everyone runs the same
+# pinned version through uvx (see .githooks/pre-commit and CONTRIBUTING.md):
+#   uvx --from clang-format==23.1.5 clang-format -i src/*.c src/*.h ...
+BasedOnStyle: LLVM
+IndentWidth: 4
+ColumnLimit: 100
+AllowShortFunctionsOnASingleLine: Empty
+IncludeBlocks: Preserve

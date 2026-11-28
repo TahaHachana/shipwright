@@ -1,0 +1,32 @@
+name: Bug report
+description: Something produces the wrong slug, crashes, or misbehaves
+labels: [bug, triage]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: The exact input, the command or code you ran, and its output.
+      placeholder: |
+        $ slug "Crème brûlée"
+        cr-me-br-l-e
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `slug --version`, or the library version you link against
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: OS, compiler and CMake version
+      placeholder: Ubuntu 24.04, GCC 14, CMake 3.31

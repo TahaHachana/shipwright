@@ -1,0 +1,11 @@
+version: 2
+updates:
+  # Versions of the actions used in .github/workflows.
+  #
+  # Dependabot has no ecosystem for C libraries fetched with CMake's
+  # FetchContent: check anyascii's releases yourself (see CONTRIBUTING.md),
+  # and update the URL *and* the SHA-256 in CMakeLists.txt together.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Cancel an older run of the same branch/PR when a new commit arrives.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Format & clang-tidy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # uvx runs the exact clang-format and clang-tidy versions we pin.
+      - uses: astral-sh/setup-uv@v10.4.0
+      - name: clang-format
+        run: >
+          uvx --from clang-format==23.1.5 clang-format --dry-run --Werror
+          src/*.c src/*.h include/slug/*.h cli/*.c tests/*.c
+      - name: clang-tidy
+        run: |
+          cmake --preset dev
+          uvx --from clang-tidy==23.1.4 clang-tidy -p build/dev src/slug.c cli/main.c
+
+  test:
+    name: Test (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Linux GCC, os: ubuntu-latest, cc: gcc }
+          - { name: Linux Clang, os: ubuntu-latest, cc: clang }
+          - { name: macOS Clang, os: macos-latest, cc: clang }
+          - { name: Windows MSVC, os: windows-latest, cc: cl }
+    env:
+      CC: ${{ matrix.cc }}
+    steps:
+      - uses: actions/checkout@v7
+      # configure + build (warnings are errors) + test, as defined in CMakePresets.json
+      - run: cmake --workflow --preset dev
+
+  sanitizers:
+    name: AddressSanitizer + UBSan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: cmake --preset asan
+      - run: cmake --build --preset asan
+      - run: ctest --preset asan
+
+  oldest-cmake:
+    name: Oldest supported CMake (3.25)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0
+      # CMake is on PyPI too, so uvx can run any old release.
+      - run: uvx --from cmake==3.25.2 cmake --version
+      - run: uvx --from cmake==3.25.2 cmake --workflow --preset dev

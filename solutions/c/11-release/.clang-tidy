@@ -1,0 +1,31 @@
+# Run with the pinned version, after configuring the "dev" preset (which writes
+# build/dev/compile_commands.json):
+#   uvx --from clang-tidy==23.1.4 clang-tidy -p build/dev src/slug.c cli/main.c
+#
+# Broad groups, minus checks that don't fit portable C, each with a reason.
+Checks: >
+  bugprone-*,
+  cert-*,
+  clang-analyzer-*,
+  misc-*,
+  portability-*,
+  readability-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-multi-level-implicit-pointer-conversion,
+  -cert-err33-c,
+  -clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling,
+  -misc-include-cleaner,
+  -readability-identifier-length,
+  -readability-implicit-bool-conversion,
+  -readability-magic-numbers
+# Why those are off:
+# - multi-level-implicit-pointer-conversion: malloc/free of char ** is plain C.
+# - cert-err33-c: we don't check every fprintf to stderr; stdout errors are
+#   checked once, at the end, with ferror().
+# - DeprecatedOrUnsafeBufferHandling: wants Annex K (fprintf_s...), which
+#   glibc and macOS don't provide.
+# - implicit-bool-conversion: in C, comparisons have type int.
+# - identifier-length, magic-numbers, easily-swappable-parameters,
+#   include-cleaner: noise for a codebase this small.
+WarningsAsErrors: "*"
+HeaderFilterRegex: "(include|src)/"
