@@ -60,7 +60,7 @@ jobs:
       - name: Every copy of vectors.json matches the spec
         run: |
           status=0
-          for f in solutions/rust/*/crates/slug/tests/data/vectors.json solutions/go/*/testdata/vectors.json solutions/python/*/tests/data/vectors.json solutions/fsharp/*/tests/Slug.Tests/data/vectors.json solutions/c/*/tests/data/vectors.json; do
+          for f in solutions/rust/*/crates/slug/tests/data/vectors.json solutions/go/*/testdata/vectors.json solutions/python/*/tests/data/vectors.json solutions/fsharp/*/tests/Slug.Tests/data/vectors.json solutions/c/*/tests/data/vectors.json solutions/cpp/*/tests/data/vectors.json; do
             cmp -s "$f" src/spec/vectors.json || { echo "::error file=$f::differs from src/spec/vectors.json"; status=1; }
           done
           exit $status
@@ -370,5 +370,73 @@ jobs:
         working-directory: solutions/c/consumer
         run: |
           cmake -S . -B "$RUNNER_TEMP/consumer" -DCMAKE_PREFIX_PATH="$RUNNER_TEMP/prefix"
+          cmake --build "$RUNNER_TEMP/consumer"
+          "$RUNNER_TEMP/consumer/blog_permalinks"
+
+  cpp:
+    name: C++ · stage ${{ matrix.stage }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { stage: 1, dir: 01-dev-environment, prev: "" }
+          - { stage: 2, dir: 02-project-init, prev: 01-dev-environment }
+          - { stage: 3, dir: 03-library, prev: 02-project-init }
+          - { stage: 4, dir: 04-unit-tests, prev: 03-library }
+          - { stage: 5, dir: 05-dependencies, prev: 04-unit-tests }
+          - { stage: 6, dir: 06-cli, prev: 05-dependencies }
+          - { stage: 7, dir: 07-code-quality, prev: 06-cli }
+          - { stage: 8, dir: 08-docs, prev: 07-code-quality }
+          - { stage: 9, dir: 09-ci, prev: 08-docs }
+          - { stage: 10, dir: 10-publishing, prev: 09-ci }
+          - { stage: 11, dir: 11-release, prev: 10-publishing }
+          - { stage: 12, dir: 12-maintenance, prev: 11-release }
+    defaults:
+      run:
+        working-directory: solutions/cpp/${{ matrix.dir }}
+    steps:
+      - uses: actions/checkout@v7
+      # uvx runs the pinned clang-format/clang-tidy that stage 7 checks.
+      - uses: astral-sh/setup-uv@v10.4.0
+      # vcpkg arrives in stage 5, pinned to the snapshots' builtin-baseline.
+      - uses: lukka/run-vcpkg@v11.6
+        if: matrix.stage >= 5
+        with:
+          vcpkgGitCommitId: ba33ef1a2fb3c6519e819cd767bb8fd1677f1323
+      - name: Build (warnings are errors) and test
+        if: matrix.stage >= 2
+        run: |
+          toolchain=()
+          if [ -f vcpkg.json ]; then
+            toolchain=(-DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake")
+          fi
+          cmake -S . -B "$RUNNER_TEMP/build" -DCMAKE_COMPILE_WARNING_AS_ERROR=ON "${toolchain[@]}"
+          cmake --build "$RUNNER_TEMP/build" --parallel
+          if [ -d tests ]; then ctest --test-dir "$RUNNER_TEMP/build" --output-on-failure; fi
+      - name: Passes its own stage's checks
+        run: ../../../verify/shipwright-verify cpp ${{ matrix.stage }}
+      - name: The previous snapshot fails this stage's checks
+        if: matrix.prev != ''
+        working-directory: solutions/cpp/${{ matrix.prev }}
+        run: |
+          if ../../../verify/shipwright-verify cpp ${{ matrix.stage }}; then
+            echo "::error::stage ${{ matrix.stage }} checks pass on ${{ matrix.prev }}, so they test nothing new"
+            exit 1
+          fi
+
+  cpp-consumer:
+    name: C++ · consumer project
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: lukka/run-vcpkg@v11.6
+        with:
+          vcpkgGitCommitId: ba33ef1a2fb3c6519e819cd767bb8fd1677f1323
+      # vcpkg builds slug through the consumer's overlay port (local source).
+      - name: Build and run the consumer
+        working-directory: solutions/cpp/consumer
+        run: |
+          cmake -S . -B "$RUNNER_TEMP/consumer" -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
           cmake --build "$RUNNER_TEMP/consumer"
           "$RUNNER_TEMP/consumer/blog_permalinks"
