@@ -1,0 +1,32 @@
+name: Bug report
+description: Something produces the wrong slug, crashes, or misbehaves
+labels: [bug, triage]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: The exact input, the command or code you ran, and its output.
+      placeholder: |
+        $ slug "Crème brûlée"
+        cr-me-br-l-e
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `slug --version`, or the crate version you depend on
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: OS and Rust version
+      placeholder: Ubuntu 24.04, rustc 1.99.1

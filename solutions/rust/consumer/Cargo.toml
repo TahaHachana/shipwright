@@ -1,0 +1,17 @@
+[package]
+name = "blog-permalinks"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+# Pick ONE of these three ways to depend on the library.
+#
+# 1. From crates.io (after you published it):
+# yourhandle-slug = "0.1"
+#
+# 2. From source, straight from your GitHub repository, pinned to a tag:
+# yourhandle-slug = { git = "https://github.com/YOUR-USER/slug", tag = "v0.1.0" }
+#
+# 3. From source, from a local checkout next to this project:
+yourhandle-slug = { path = "../10-publishing/crates/slug" }

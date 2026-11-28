@@ -1,0 +1,26 @@
+[package]
+# Package names on crates.io are first come, first served, and `slug` is
+# taken. Prefix yours with your handle; the library is still imported as
+# `slug` thanks to the [lib] section below.
+name = "yourhandle-slug"
+description = "Turn any text into a clean, URL-friendly slug"
+keywords = ["slug", "slugify", "url", "permalink", "text"]
+categories = ["text-processing", "web-programming"]
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[lib]
+name = "slug"
+
+[lints]
+workspace = true
+
+[dependencies]
+deunicode = "1.6.2"
+
+[dev-dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

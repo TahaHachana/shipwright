@@ -1,0 +1,6 @@
+# Build output
+/target/
+
+# Editor and OS clutter belongs in your global gitignore
+# (git config --global core.excludesFile ~/.config/git/ignore),
+# not in every project you contribute to.

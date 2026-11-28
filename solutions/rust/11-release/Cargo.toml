@@ -1,0 +1,23 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+# Oldest Rust release we promise to support (our MSRV). With resolver 3,
+# Cargo also prefers dependency versions that still build on it.
+rust-version = "1.85"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/YOUR-USER/slug"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+unreachable_pub = "warn"
+
+[workspace.lints.clippy]
+# Opt into the stricter, opinionated group, then switch off what is just noise here.
+pedantic = { level = "warn", priority = -1 }
+must_use_candidate = "allow"
+module_name_repetitions = "allow"

@@ -1,0 +1,29 @@
+[package]
+name = "yourhandle-slug-cli"
+description = "Command-line tool that turns text into URL-friendly slugs"
+keywords = ["slug", "slugify", "url", "cli"]
+categories = ["command-line-utilities", "text-processing"]
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+# Install as `slug`, not `slug-cli`. `doc = false` stops `cargo doc` from
+# trying to document a binary with the same name as the library.
+[[bin]]
+name = "slug"
+path = "src/main.rs"
+doc = false
+
+[lints]
+workspace = true
+
+[dependencies]
+# Path for local development, version for crates.io: both are required to publish.
+yourhandle-slug = { version = "0.1.0", path = "../slug" }
+clap = { version = "4.5", features = ["derive"] }
+
+[dev-dependencies]
+assert_cmd = "2"
+predicates = "3"
