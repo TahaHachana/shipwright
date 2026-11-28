@@ -60,7 +60,7 @@ jobs:
       - name: Every copy of vectors.json matches the spec
         run: |
           status=0
-          for f in solutions/rust/*/crates/slug/tests/data/vectors.json solutions/go/*/testdata/vectors.json solutions/python/*/tests/data/vectors.json; do
+          for f in solutions/rust/*/crates/slug/tests/data/vectors.json solutions/go/*/testdata/vectors.json solutions/python/*/tests/data/vectors.json solutions/fsharp/*/tests/Slug.Tests/data/vectors.json; do
             cmp -s "$f" src/spec/vectors.json || { echo "::error file=$f::differs from src/spec/vectors.json"; status=1; }
           done
           exit $status
@@ -241,3 +241,72 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.0
       - run: uv run --locked main.py
         working-directory: solutions/python/consumer
+
+  fsharp:
+    name: F# · stage ${{ matrix.stage }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { stage: 1, dir: 01-dev-environment, prev: "" }
+          - { stage: 2, dir: 02-project-init, prev: 01-dev-environment }
+          - { stage: 3, dir: 03-library, prev: 02-project-init }
+          - { stage: 4, dir: 04-unit-tests, prev: 03-library }
+          - { stage: 5, dir: 05-dependencies, prev: 04-unit-tests }
+          - { stage: 6, dir: 06-cli, prev: 05-dependencies }
+          - { stage: 7, dir: 07-code-quality, prev: 06-cli }
+          - { stage: 8, dir: 08-docs, prev: 07-code-quality }
+          - { stage: 9, dir: 09-ci, prev: 08-docs }
+          - { stage: 10, dir: 10-publishing, prev: 09-ci }
+          - { stage: 11, dir: 11-release, prev: 10-publishing }
+          - { stage: 12, dir: 12-maintenance, prev: 11-release }
+    defaults:
+      run:
+        working-directory: solutions/fsharp/${{ matrix.dir }}
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_NOLOGO: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: solutions/fsharp/${{ matrix.dir }}/global.json
+      - name: Build and test
+        if: matrix.stage >= 2
+        run: dotnet test
+      - name: Locked restore
+        if: matrix.stage >= 5 # lock files arrive in stage 5
+        run: dotnet restore --locked-mode
+      - name: Formatting
+        if: matrix.stage >= 7
+        run: |
+          dotnet tool restore
+          dotnet fantomas --check .
+      - name: Passes its own stage's checks
+        run: ../../../verify/shipwright-verify fsharp ${{ matrix.stage }}
+      - name: The previous snapshot fails this stage's checks
+        if: matrix.prev != ''
+        working-directory: solutions/fsharp/${{ matrix.prev }}
+        run: |
+          if ../../../verify/shipwright-verify fsharp ${{ matrix.stage }}; then
+            echo "::error::stage ${{ matrix.stage }} checks pass on ${{ matrix.prev }}, so they test nothing new"
+            exit 1
+          fi
+
+  fsharp-consumer:
+    name: F# · consumer project
+    runs-on: ubuntu-latest
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_NOLOGO: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: solutions/fsharp/10-publishing/global.json
+      # The consumer installs the real package from this local feed.
+      - run: dotnet pack src/Slug --configuration Release --output artifacts
+        working-directory: solutions/fsharp/10-publishing
+      - run: dotnet run
+        working-directory: solutions/fsharp/consumer
