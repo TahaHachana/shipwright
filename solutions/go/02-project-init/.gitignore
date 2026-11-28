@@ -1,0 +1,9 @@
+# Binaries built with `go build` in the repository root
+/slug
+/slug.exe
+
+# Release artifacts (stage 11)
+/dist/
+
+# Editor and OS clutter belongs in your global gitignore
+# (git config --global core.excludesFile ~/.config/git/ignore).

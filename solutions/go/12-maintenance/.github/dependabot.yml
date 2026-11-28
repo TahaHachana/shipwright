@@ -1,0 +1,17 @@
+version: 2
+updates:
+  # Go modules in go.mod / go.sum
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      # One PR for all minor/patch bumps instead of one per module.
+      go-minor:
+        update-types: [minor, patch]
+
+  # Versions of the actions used in .github/workflows
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

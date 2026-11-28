@@ -1,0 +1,116 @@
+// Command slug turns text into URL-friendly slugs.
+//
+// Usage:
+//
+//	slug [flags] [text ...]
+//
+// With no text arguments, every line of standard input is slugified.
+package main
+
+import (
+	"bufio"
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"os"
+	"strings"
+
+	"github.com/your-user/slug"
+)
+
+// version is set at build time: go build -ldflags "-X main.version=v1.2.3"
+var version = "dev"
+
+func main() {
+	os.Exit(run(os.Args[1:], os.Stdin, os.Stdout, os.Stderr))
+}
+
+// separatorFlag validates -sep through the library, so the CLI never
+// duplicates the rule for what a valid separator is.
+type separatorFlag struct{ sep rune }
+
+func (f *separatorFlag) String() string { return string(f.sep) }
+
+func (f *separatorFlag) Set(value string) error {
+	r := []rune(value)
+	if len(r) != 1 {
+		return errors.New("expected exactly one character")
+	}
+	if _, err := slug.New(slug.WithSeparator(r[0])); err != nil {
+		return err
+	}
+	f.sep = r[0]
+	return nil
+}
+
+// run is the whole program, with its inputs and outputs passed in, so tests
+// can call it directly. It returns the exit code.
+func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("slug", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+
+	sep := separatorFlag{sep: slug.DefaultSeparator}
+	var maxLen int
+	var keepCase, showVersion bool
+	fs.Var(&sep, "sep", "separator between words, an ASCII punctuation `char`")
+	fs.Var(&sep, "s", "shorthand for --sep")
+	fs.IntVar(&maxLen, "max", 0, "maximum slug length `n`, cut at a word boundary when possible")
+	fs.IntVar(&maxLen, "m", 0, "shorthand for --max")
+	fs.BoolVar(&keepCase, "keep-case", false, "keep the original letter case")
+	fs.BoolVar(&keepCase, "k", false, "shorthand for --keep-case")
+	fs.BoolVar(&showVersion, "version", false, "print the version and exit")
+	fs.BoolVar(&showVersion, "V", false, "shorthand for --version")
+	fs.Usage = func() {
+		fmt.Fprintln(stderr, "Turn text into clean, URL-friendly slugs.")
+		fmt.Fprintln(stderr, "\nUsage: slug [flags] [text ...]")
+		fmt.Fprintln(stderr, "\nWith no text, every line of standard input is slugified.\n\nFlags:")
+		fs.PrintDefaults()
+	}
+
+	if err := fs.Parse(args); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			return 0
+		}
+		return 2 // the flag package has already printed the error and usage
+	}
+	if showVersion {
+		fmt.Fprintln(stdout, "slug", version)
+		return 0
+	}
+
+	opts := []slug.Option{slug.WithSeparator(sep.sep)}
+	fs.Visit(func(f *flag.Flag) {
+		if f.Name == "m" || f.Name == "max" {
+			opts = append(opts, slug.WithMaxLen(maxLen))
+		}
+	})
+	if keepCase {
+		opts = append(opts, slug.WithKeepCase())
+	}
+	s, err := slug.New(opts...)
+	if err != nil {
+		fmt.Fprintln(stderr, err)
+		return 2
+	}
+
+	out := bufio.NewWriter(stdout)
+	if fs.NArg() > 0 {
+		fmt.Fprintln(out, s.Make(strings.Join(fs.Args(), " ")))
+	} else {
+		lines := bufio.NewScanner(stdin)
+		lines.Buffer(nil, 1<<20) // allow lines up to 1 MiB
+		for lines.Scan() {
+			fmt.Fprintln(out, s.Make(lines.Text()))
+		}
+		if err := lines.Err(); err != nil {
+			fmt.Fprintln(stderr, "slug:", err)
+			return 1
+		}
+	}
+	if err := out.Flush(); err != nil {
+		fmt.Fprintln(stderr, "slug:", err)
+		return 1
+	}
+	return 0
+}

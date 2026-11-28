@@ -1,0 +1,26 @@
+# golangci-lint configuration (format version 2): https://golangci-lint.run
+version: "2"
+
+linters:
+  # The default set: errcheck, govet, ineffassign, staticcheck, unused.
+  default: standard
+  enable:
+    - errorlint       # errors compared with == instead of errors.Is / errors.As
+    - gocritic        # a large set of opinionated checks
+    - misspell        # common English misspellings in comments and strings
+    - revive          # style: doc comments on exported names, naming, ...
+    - unconvert       # unnecessary type conversions
+    - usestdlibvars   # use http.MethodGet etc. instead of literals
+  settings:
+    errcheck:
+      # The CLI writes messages to stderr (nowhere to report a failure) and
+      # output through a bufio.Writer (errors are sticky and checked at Flush).
+      exclude-functions:
+        - fmt.Fprint
+        - fmt.Fprintf
+        - fmt.Fprintln
+
+formatters:
+  enable:
+    - gofmt
+    - goimports

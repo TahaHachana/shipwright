@@ -1,0 +1,41 @@
+# GoReleaser configuration: https://goreleaser.com/customization/
+# Try it locally without publishing: goreleaser release --snapshot --clean
+version: 2
+
+project_name: slug
+
+before:
+  hooks:
+    - go mod tidy -diff
+    - go test ./...
+
+builds:
+  - main: ./cmd/slug
+    binary: slug
+    env:
+      - CGO_ENABLED=0 # static binaries that run on any Linux
+    goos: [linux, darwin, windows]
+    goarch: [amd64, arm64]
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version=v{{ .Version }}
+    # Same source, same bytes: use the commit time instead of "now".
+    mod_timestamp: "{{ .CommitTimestamp }}"
+
+archives:
+  - formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    files:
+      - README.md
+      - CHANGELOG.md
+      - LICENSE
+
+checksum:
+  name_template: SHA256SUMS
+
+# Release notes come from CHANGELOG.md (see the workflow), not from git log.
+changelog:
+  disable: true
