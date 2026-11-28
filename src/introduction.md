@@ -44,7 +44,7 @@ track, then the Go track, and compare how two communities solve the same problem
 |---------|--------------|
 | Rust    | ✅ complete  |
 | C       | ✅ complete  |
-| C++     | 🚧 planned   |
+| C++     | ✅ complete  |
 | Go      | ✅ complete  |
 | Haskell | 🚧 planned   |
 | F#      | ✅ complete  |
