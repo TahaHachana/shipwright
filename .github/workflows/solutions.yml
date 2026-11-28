@@ -1,0 +1,94 @@
+name: Solutions
+
+# Every reference solution must build, pass its tests and lints, pass its own
+# stage's checks, and FAIL the checks of the stage after it.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: solutions-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  SHIPWRIGHT_CI: "1"
+
+jobs:
+  verify-scripts:
+    name: Lint verify scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash -n verify/shipwright-verify verify/lib.sh verify/*/*.sh
+      - run: shellcheck --shell=bash --severity=warning verify/shipwright-verify verify/lib.sh verify/*/*.sh
+
+  rust-vectors:
+    name: Rust · vectors in sync
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Every copy of vectors.json matches the spec
+        run: |
+          status=0
+          for f in solutions/rust/*/crates/slug/tests/data/vectors.json; do
+            cmp -s "$f" src/spec/vectors.json || { echo "::error file=$f::differs from src/spec/vectors.json"; status=1; }
+          done
+          exit $status
+
+  rust:
+    name: Rust · stage ${{ matrix.stage }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { stage: 1, dir: 01-dev-environment, prev: "" }
+          - { stage: 2, dir: 02-project-init, prev: 01-dev-environment }
+          - { stage: 3, dir: 03-library, prev: 02-project-init }
+          - { stage: 4, dir: 04-unit-tests, prev: 03-library }
+          - { stage: 5, dir: 05-dependencies, prev: 04-unit-tests }
+          - { stage: 6, dir: 06-cli, prev: 05-dependencies }
+          - { stage: 7, dir: 07-code-quality, prev: 06-cli }
+          - { stage: 8, dir: 08-docs, prev: 07-code-quality }
+          - { stage: 9, dir: 09-ci, prev: 08-docs }
+          - { stage: 10, dir: 10-publishing, prev: 09-ci }
+          - { stage: 11, dir: 11-release, prev: 10-publishing }
+          - { stage: 12, dir: 12-maintenance, prev: 11-release }
+    defaults:
+      run:
+        working-directory: solutions/rust/${{ matrix.dir }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: solutions/rust/${{ matrix.dir }}
+      - name: fmt, clippy, test
+        if: hashFiles(format('solutions/rust/{0}/Cargo.toml', matrix.dir)) != ''
+        run: |
+          cargo fmt --all --check
+          cargo clippy --workspace --all-targets --locked -- -D warnings
+          cargo test --workspace --locked
+      - name: Passes its own stage's checks
+        run: ../../../verify/shipwright-verify rust ${{ matrix.stage }}
+      - name: The previous snapshot fails this stage's checks
+        if: matrix.prev != ''
+        working-directory: solutions/rust/${{ matrix.prev }}
+        run: |
+          if ../../../verify/shipwright-verify rust ${{ matrix.stage }}; then
+            echo "::error::stage ${{ matrix.stage }} checks pass on ${{ matrix.prev }}, so they test nothing new"
+            exit 1
+          fi
+
+  rust-consumer:
+    name: Rust · consumer project
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: cargo run --locked
+        working-directory: solutions/rust/consumer
