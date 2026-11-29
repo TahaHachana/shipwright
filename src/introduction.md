@@ -46,7 +46,7 @@ track, then the Go track, and compare how two communities solve the same problem
 | C       | ✅ complete  |
 | C++     | ✅ complete  |
 | Go      | ✅ complete  |
-| Haskell | 🚧 planned   |
+| Haskell | ✅ complete  |
 | F#      | ✅ complete  |
 | Python  | ✅ complete  |
 | V       | 🚧 planned   |

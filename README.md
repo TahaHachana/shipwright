@@ -18,7 +18,8 @@ series of CodeCrafters-style stages with hints, tested solutions and a
 | F# | complete |
 | C | complete |
 | C++ | complete |
-| Haskell, V | planned |
+| Haskell | complete |
+| V | planned |
 
 ## Read it
 
