@@ -60,7 +60,7 @@ jobs:
       - name: Every copy of vectors.json matches the spec
         run: |
           status=0
-          for f in solutions/rust/*/crates/slug/tests/data/vectors.json solutions/go/*/testdata/vectors.json solutions/python/*/tests/data/vectors.json solutions/fsharp/*/tests/Slug.Tests/data/vectors.json solutions/c/*/tests/data/vectors.json solutions/cpp/*/tests/data/vectors.json; do
+          for f in solutions/rust/*/crates/slug/tests/data/vectors.json solutions/go/*/testdata/vectors.json solutions/python/*/tests/data/vectors.json solutions/fsharp/*/tests/Slug.Tests/data/vectors.json solutions/c/*/tests/data/vectors.json solutions/cpp/*/tests/data/vectors.json solutions/haskell/*/test/data/vectors.json; do
             cmp -s "$f" src/spec/vectors.json || { echo "::error file=$f::differs from src/spec/vectors.json"; status=1; }
           done
           exit $status
@@ -440,3 +440,135 @@ jobs:
           cmake -S . -B "$RUNNER_TEMP/consumer" -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
           cmake --build "$RUNNER_TEMP/consumer"
           "$RUNNER_TEMP/consumer/blog_permalinks"
+
+  haskell:
+    name: Haskell · stage ${{ matrix.stage }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { stage: 1, dir: 01-dev-environment, prev: "" }
+          - { stage: 2, dir: 02-project-init, prev: 01-dev-environment }
+          - { stage: 3, dir: 03-library, prev: 02-project-init }
+          - { stage: 4, dir: 04-unit-tests, prev: 03-library }
+          - { stage: 5, dir: 05-dependencies, prev: 04-unit-tests }
+          - { stage: 6, dir: 06-cli, prev: 05-dependencies }
+          - { stage: 7, dir: 07-code-quality, prev: 06-cli }
+          - { stage: 8, dir: 08-docs, prev: 07-code-quality }
+          - { stage: 9, dir: 09-ci, prev: 08-docs }
+          - { stage: 10, dir: 10-publishing, prev: 09-ci }
+          - { stage: 11, dir: 11-release, prev: 10-publishing }
+          - { stage: 12, dir: 12-maintenance, prev: 11-release }
+    defaults:
+      run:
+        working-directory: solutions/haskell/${{ matrix.dir }}
+    steps:
+      - uses: actions/checkout@v7
+      # The snapshots pin ghc-9.10.3 with with-compiler in cabal.project.
+      - uses: haskell-actions/setup@v2
+        id: setup
+        with:
+          ghc-version: "9.10.3"
+          cabal-version: "3.16.1.0"
+      # Every stage reuses the store that the stage 12 job saves: it holds
+      # all their dependencies.
+      - uses: actions/cache/restore@v6
+        with:
+          path: ${{ steps.setup.outputs.cabal-store }}
+          key: haskell-store-${{ hashFiles('solutions/haskell/12-maintenance/*.cabal', 'solutions/haskell/12-maintenance/cabal.project') }}
+          restore-keys: haskell-store-
+      # The versions pinned in the snapshots' CONTRIBUTING.md and CI.
+      - name: Install ormolu and hlint
+        if: matrix.stage >= 6
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSLO https://github.com/tweag/ormolu/releases/download/0.9.0.0/ormolu-x86_64-linux.zip
+          unzip -q ormolu-x86_64-linux.zip -d "$HOME/.local/bin"
+          curl -fsSL https://github.com/ndmitchell/hlint/releases/download/v3.10/hlint-3.10-x86_64-linux.tar.gz | tar -xz
+          cp -r hlint-3.10/* "$HOME/.local/bin/"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Build (warnings are errors) and test
+        if: matrix.stage >= 2
+        run: |
+          cabal build all --enable-tests --ghc-options=-Werror
+          if grep -q '^test-suite' ./*.cabal; then cabal test all --enable-tests; fi
+      - name: Formatting and lints
+        if: matrix.stage >= 7
+        run: |
+          find . -name '*.hs' -not -path './dist-newstyle/*' -exec ormolu --mode check {} +
+          hlint .
+      - name: Passes its own stage's checks
+        run: ../../../verify/shipwright-verify haskell ${{ matrix.stage }}
+      - name: The previous snapshot fails this stage's checks
+        if: matrix.prev != ''
+        working-directory: solutions/haskell/${{ matrix.prev }}
+        run: |
+          if ../../../verify/shipwright-verify haskell ${{ matrix.stage }}; then
+            echo "::error::stage ${{ matrix.stage }} checks pass on ${{ matrix.prev }}, so they test nothing new"
+            exit 1
+          fi
+      - uses: actions/cache/save@v6
+        if: matrix.stage == 12
+        with:
+          path: ${{ steps.setup.outputs.cabal-store }}
+          key: haskell-store-${{ hashFiles('solutions/haskell/12-maintenance/*.cabal', 'solutions/haskell/12-maintenance/cabal.project') }}
+
+  # Runs the final snapshot the way its own .github/workflows/ci.yml does, so
+  # every GHC version in tested-with is really tested.
+  haskell-ghc:
+    name: Haskell · GHC ${{ matrix.ghc }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        ghc: ["9.6.7", "9.8.4", "9.10.3", "9.12.2"]
+        include:
+          - { os: macos-latest, ghc: "9.10.3" }
+          - { os: windows-latest, ghc: "9.10.3" }
+    defaults:
+      run:
+        shell: bash
+        working-directory: solutions/haskell/12-maintenance
+    steps:
+      - uses: actions/checkout@v7
+      - uses: haskell-actions/setup@v2
+        id: setup
+        with:
+          ghc-version: ${{ matrix.ghc }}
+          cabal-version: "3.16.1.0"
+      - name: Configure and plan
+        run: |
+          cabal configure --with-compiler "${{ steps.setup.outputs.ghc-exe }}" --enable-tests
+          cabal build all --dry-run
+      - uses: actions/cache@v6
+        with:
+          path: ${{ steps.setup.outputs.cabal-store }}
+          key: haskell-ghc-${{ runner.os }}-${{ matrix.ghc }}-${{ hashFiles('solutions/haskell/12-maintenance/dist-newstyle/cache/plan.json') }}
+          restore-keys: haskell-ghc-${{ runner.os }}-${{ matrix.ghc }}-
+      - name: Build (warnings are errors)
+        run: cabal build all --ghc-options=-Werror
+      - name: Test
+        run: cabal test all --test-show-details=direct
+      - name: Documentation
+        run: cabal haddock all
+
+  haskell-consumer:
+    name: Haskell · consumer project
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: haskell-actions/setup@v2
+        id: setup
+        with:
+          ghc-version: "9.10.3"
+          cabal-version: "3.16.1.0"
+      - uses: actions/cache/restore@v6
+        with:
+          path: ${{ steps.setup.outputs.cabal-store }}
+          key: haskell-store-${{ hashFiles('solutions/haskell/12-maintenance/*.cabal', 'solutions/haskell/12-maintenance/cabal.project') }}
+          restore-keys: haskell-store-
+      # The consumer builds yourhandle-slug from ../10-publishing (see its cabal.project).
+      - run: cabal run blog-permalinks
+        working-directory: solutions/haskell/consumer
