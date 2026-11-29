@@ -483,6 +483,7 @@ jobs:
         if: matrix.stage >= 6
         working-directory: ${{ runner.temp }}
         run: |
+          mkdir -p "$HOME/.local/bin"
           curl -fsSLO https://github.com/tweag/ormolu/releases/download/0.9.0.0/ormolu-x86_64-linux.zip
           unzip -q ormolu-x86_64-linux.zip -d "$HOME/.local/bin"
           curl -fsSL https://github.com/ndmitchell/hlint/releases/download/v3.10/hlint-3.10-x86_64-linux.tar.gz | tar -xz
