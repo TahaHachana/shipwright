@@ -1,0 +1,127 @@
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: read
+
+env:
+  GHC_VERSION: "9.10.3"
+  CABAL_VERSION: "3.16.1.0"
+
+jobs:
+  check:
+    name: Check tag matches the .cabal file
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Compare versions
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          if ! grep -Eq "^version:[[:space:]]+${version//./\\.}\$" yourhandle-slug.cabal; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match the version in yourhandle-slug.cabal"
+            exit 1
+          fi
+
+  build:
+    name: Build ${{ matrix.target }}
+    needs: check
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - { os: ubuntu-latest, target: x86_64-linux }
+          - { os: macos-latest, target: aarch64-macos }
+          - { os: windows-latest, target: x86_64-windows }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: haskell-actions/setup@v2
+        id: setup
+        with:
+          ghc-version: ${{ env.GHC_VERSION }}
+          cabal-version: ${{ env.CABAL_VERSION }}
+      - name: Build
+        shell: bash
+        run: |
+          cabal configure --with-compiler "${{ steps.setup.outputs.ghc-exe }}" --enable-executable-stripping
+          cabal build exe:slug
+      - name: Package
+        shell: bash
+        run: |
+          name="slug-$GITHUB_REF_NAME-${{ matrix.target }}"
+          mkdir "$name"
+          cp README.md CHANGELOG.md LICENSE "$name/"
+          cp "$(cabal list-bin exe:slug)" "$name/"
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            7z a "$name.zip" "$name"
+          else
+            tar czf "$name.tar.gz" "$name"
+          fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.target }}
+          path: |
+            slug-*.tar.gz
+            slug-*.zip
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # needed to create the release
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        working-directory: dist
+        run: sha256sum -- * > SHA256SUMS
+      - name: Release notes from CHANGELOG.md
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          # Print the lines between "## [<version>]" and the next "## [" heading,
+          # skipping the "[x.y.z.w]: https://..." link definitions at the bottom.
+          awk -v heading="## [$version]" '
+            index($0, "## [") == 1 { if (found) exit; found = (index($0, heading) == 1); next }
+            found && !/^\[[^]]*\]: /
+          ' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then
+            echo "::error::No CHANGELOG.md section for $version"
+            exit 1
+          fi
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" dist/*
+          --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md
+
+  hackage:
+    name: Publish on Hackage
+    needs: release
+    runs-on: ubuntu-latest
+    environment: hackage # holds the HACKAGE_TOKEN secret
+    steps:
+      - uses: actions/checkout@v7
+      - uses: haskell-actions/setup@v2
+        id: setup
+        with:
+          ghc-version: ${{ env.GHC_VERSION }}
+          cabal-version: ${{ env.CABAL_VERSION }}
+      - name: Build the package and its documentation
+        run: |
+          cabal configure --with-compiler "${{ steps.setup.outputs.ghc-exe }}"
+          cabal sdist
+          cabal haddock lib:yourhandle-slug --haddock-for-hackage
+      - name: Upload
+        env:
+          HACKAGE_TOKEN: ${{ secrets.HACKAGE_TOKEN }}
+        run: |
+          cabal upload --publish --token "$HACKAGE_TOKEN" dist-newstyle/sdist/*.tar.gz
+          cabal upload --publish --token "$HACKAGE_TOKEN" --documentation dist-newstyle/*-docs.tar.gz

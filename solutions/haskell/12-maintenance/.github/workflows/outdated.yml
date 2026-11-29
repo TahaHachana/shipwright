@@ -1,0 +1,24 @@
+name: Outdated dependencies
+
+# Fails when a dependency has a release that our version bounds exclude.
+# GitHub emails you when a scheduled run fails.
+on:
+  schedule:
+    - cron: "0 6 * * 1" # Mondays at 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  outdated:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: haskell-actions/setup@v2
+        with:
+          ghc-version: "9.10.3"
+          cabal-version: "3.16.1.0"
+      # base comes with GHC: supporting a new GHC is a decision you make in
+      # tested-with, not a routine update.
+      - run: cabal outdated --exit-code --ignore=base

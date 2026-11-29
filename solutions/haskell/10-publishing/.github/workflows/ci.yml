@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# A new push to a pull request cancels the run for the previous one.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Formatting and lints
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: haskell-actions/run-ormolu@v21
+        with:
+          version: "0.9.0.0"
+      - uses: haskell-actions/hlint-setup@v2
+        with:
+          version: "3.10"
+      - uses: haskell-actions/hlint-run@v2
+        with:
+          path: .
+          fail-on: suggestion
+
+  test:
+    name: GHC ${{ matrix.ghc }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Every version in tested-with on Linux, the pinned one everywhere.
+        os: [ubuntu-latest]
+        ghc: ["9.6.7", "9.8.4", "9.10.3", "9.12.2"]
+        include:
+          - { os: macos-latest, ghc: "9.10.3" }
+          - { os: windows-latest, ghc: "9.10.3" }
+    defaults:
+      run:
+        shell: bash # also on Windows, where the default is PowerShell
+    steps:
+      - uses: actions/checkout@v7
+      - uses: haskell-actions/setup@v2
+        id: setup
+        with:
+          ghc-version: ${{ matrix.ghc }}
+          cabal-version: "3.16.1.0"
+
+      # Writes cabal.project.local, which overrides with-compiler from
+      # cabal.project for every later cabal command. The dry run writes the
+      # build plan, whose hash is the cache key.
+      - name: Configure and plan
+        run: |
+          cabal configure --with-compiler "${{ steps.setup.outputs.ghc-exe }}" --enable-tests
+          cabal build all --dry-run
+
+      - uses: actions/cache@v6
+        with:
+          path: ${{ steps.setup.outputs.cabal-store }}
+          key: ${{ runner.os }}-ghc-${{ matrix.ghc }}-${{ hashFiles('dist-newstyle/cache/plan.json') }}
+          restore-keys: ${{ runner.os }}-ghc-${{ matrix.ghc }}-
+
+      - name: Build (warnings are errors)
+        run: cabal build all --ghc-options=-Werror
+      - name: Test
+        run: cabal test all --test-show-details=direct
+      - name: Documentation
+        run: cabal haddock all

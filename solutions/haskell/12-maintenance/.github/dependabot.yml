@@ -1,0 +1,9 @@
+version: 2
+updates:
+  # Versions of the actions used in .github/workflows. Dependabot doesn't
+  # support cabal: .github/workflows/outdated.yml watches the Haskell
+  # dependencies instead.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

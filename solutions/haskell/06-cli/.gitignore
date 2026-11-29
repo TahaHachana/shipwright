@@ -1,0 +1,4 @@
+# cabal's build directory
+dist-newstyle/
+# written by cabal for the doctests (see cabal.project)
+.ghc.environment.*

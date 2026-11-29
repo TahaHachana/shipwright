@@ -1,0 +1,71 @@
+cabal-version:      3.0
+name:               slug
+version:            0.1.0.0
+synopsis:           Turn any text into a clean, URL-friendly slug
+license:            BSD-3-Clause
+license-file:       LICENSE
+author:             Your Name
+maintainer:         you@example.com
+build-type:         Simple
+extra-doc-files:    CHANGELOG.md
+
+common warnings
+    ghc-options: -Wall
+
+library
+    import:           warnings
+    exposed-modules:
+        Text.Slug
+        Text.Slug.Internal
+
+    build-depends:
+        base ^>=4.20.2.0,
+        text ^>=2.1
+
+    hs-source-dirs:   src
+    default-language: GHC2021
+
+executable slug
+    import:           warnings
+    main-is:          Main.hs
+    build-depends:
+        base ^>=4.20.2.0,
+        slug,
+        text ^>=2.1
+
+    hs-source-dirs:   app
+    default-language: GHC2021
+
+test-suite slug-test
+    import:             warnings
+    type:               exitcode-stdio-1.0
+    hs-source-dirs:     test
+    main-is:            Spec.hs
+    other-modules:
+        Text.Slug.InternalSpec
+        Text.SlugSpec
+        VectorsSpec
+
+    build-depends:
+        aeson ^>=2.3,
+        base ^>=4.20.2.0,
+        hspec ^>=2.11,
+        QuickCheck ^>=2.19,
+        slug,
+        text ^>=2.1
+
+    build-tool-depends: hspec-discover:hspec-discover ^>=2.11
+    default-language:   GHC2021
+
+test-suite doctests
+    import:           warnings
+    type:             exitcode-stdio-1.0
+    hs-source-dirs:   doctests
+    main-is:          Main.hs
+    ghc-options:      -threaded
+    build-depends:
+        base ^>=4.20.2.0,
+        doctest-parallel ^>=0.4,
+        slug
+
+    default-language: GHC2021

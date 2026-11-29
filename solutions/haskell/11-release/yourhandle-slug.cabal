@@ -1,0 +1,116 @@
+cabal-version:      3.0
+name:               yourhandle-slug
+version:            0.1.0.0
+synopsis:           Turn any text into a clean, URL-friendly slug
+description:
+    A library and a command-line tool that turn text into slugs, the readable
+    part of a URL: @Crème Brûlée: a recipe!@ becomes @creme-brulee-a-recipe@.
+    .
+    Non-ASCII letters are transliterated, the separator and the letter case
+    are configurable, and slugs can be limited in length at a word boundary.
+    See "Text.Slug" to get started.
+
+license:            BSD-3-Clause
+license-file:       LICENSE
+author:             Your Name
+maintainer:         you@example.com
+copyright:          2026 Your Name
+homepage:           https://github.com/your-user/slug
+bug-reports:        https://github.com/your-user/slug/issues
+category:           Text, Web
+build-type:         Simple
+extra-doc-files:
+    CHANGELOG.md
+    README.md
+
+-- Files the tests need, so that they run from the source package too.
+extra-source-files: test/data/vectors.json
+tested-with:        GHC ==9.6.7 || ==9.8.4 || ==9.10.3 || ==9.12.2
+
+source-repository head
+    type:     git
+    location: https://github.com/your-user/slug.git
+
+common warnings
+    ghc-options:
+        -Wall -Wcompat -Widentities -Wincomplete-record-updates
+        -Wincomplete-uni-patterns -Wmissing-export-lists -Wpartial-fields
+        -Wredundant-constraints -Wunused-packages
+
+library
+    import:           warnings
+    exposed-modules:
+        Text.Slug
+        Text.Slug.Internal
+
+    build-depends:
+        base >=4.18 && <4.22,
+        text >=2.0 && <2.2,
+        unidecode ^>=0.1.0.4
+
+    hs-source-dirs:   src
+    default-language: GHC2021
+
+executable slug
+    import:           warnings
+    main-is:          Main.hs
+    other-modules:    Paths_yourhandle_slug
+    autogen-modules:  Paths_yourhandle_slug
+    build-depends:
+        base >=4.18 && <4.22,
+        optparse-applicative ^>=0.19,
+        yourhandle-slug,
+        text >=2.0 && <2.2
+
+    hs-source-dirs:   app
+    default-language: GHC2021
+
+test-suite slug-test
+    import:             warnings
+    type:               exitcode-stdio-1.0
+    hs-source-dirs:     test
+    main-is:            Spec.hs
+    other-modules:
+        Text.Slug.InternalSpec
+        Text.SlugSpec
+        VectorsSpec
+
+    build-depends:
+        aeson ^>=2.3,
+        base >=4.18 && <4.22,
+        hspec ^>=2.11,
+        QuickCheck ^>=2.19,
+        yourhandle-slug,
+        text >=2.0 && <2.2
+
+    build-tool-depends: hspec-discover:hspec-discover ^>=2.11
+    default-language:   GHC2021
+
+test-suite slug-cli-test
+    import:             warnings
+    type:               exitcode-stdio-1.0
+    hs-source-dirs:     test-cli
+    main-is:            Main.hs
+    build-depends:
+        base >=4.18 && <4.22,
+        hspec ^>=2.11,
+        process ^>=1.6
+
+    -- Builds the slug executable first and puts it on the PATH of the tests.
+    build-tool-depends: yourhandle-slug:slug
+    default-language:   GHC2021
+
+test-suite doctests
+    import:           warnings
+    type:             exitcode-stdio-1.0
+    hs-source-dirs:   doctests
+    main-is:          Main.hs
+    -- doctest-parallel loads the library at run time, so GHC thinks the
+    -- dependency on slug is unused.
+    ghc-options:      -threaded -Wno-unused-packages
+    build-depends:
+        base >=4.18 && <4.22,
+        doctest-parallel ^>=0.4,
+        yourhandle-slug
+
+    default-language: GHC2021

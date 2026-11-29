@@ -1,0 +1,10 @@
+# HLint configuration: https://github.com/ndmitchell/hlint#customizing-the-hints
+# `hlint --default` prints every setting you can use.
+
+# Import these modules under the same names everywhere.
+- modules:
+    - { name: [Data.Text, Data.Text.IO], as: T }
+
+# Partial functions crash on some inputs: use pattern matching instead.
+- functions:
+    - { name: [head, tail, init, last, fromJust], within: [] }

@@ -1,0 +1,19 @@
+packages: .
+
+with-compiler: ghc-9.10.3
+index-state: hackage.haskell.org 2026-11-29T00:00:00Z
+
+-- Where yourhandle-slug comes from. Use ONE of these three:
+
+-- 1. A local checkout: it becomes part of this project. Handy to try changes
+--    before releasing them, and what this example uses.
+packages: ../10-publishing
+
+-- 2. A git repository, pinned to a tag or a commit.
+-- source-repository-package
+--     type: git
+--     location: https://github.com/your-user/slug.git
+--     tag: v0.1.0.0
+
+-- 3. Hackage, once it's released: delete the lines above, and cabal finds it
+--    there from the build-depends of blog-permalinks.cabal.

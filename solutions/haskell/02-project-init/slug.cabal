@@ -1,0 +1,30 @@
+cabal-version:      3.0
+name:               slug
+version:            0.1.0.0
+synopsis:           Turn any text into a clean, URL-friendly slug
+license:            BSD-3-Clause
+license-file:       LICENSE
+author:             Your Name
+maintainer:         you@example.com
+build-type:         Simple
+extra-doc-files:    CHANGELOG.md
+
+common warnings
+    ghc-options: -Wall
+
+library
+    import:           warnings
+    exposed-modules:  Text.Slug
+    build-depends:    base ^>=4.20.2.0
+    hs-source-dirs:   src
+    default-language: GHC2021
+
+executable slug
+    import:           warnings
+    main-is:          Main.hs
+    build-depends:
+        base ^>=4.20.2.0,
+        slug
+
+    hs-source-dirs:   app
+    default-language: GHC2021

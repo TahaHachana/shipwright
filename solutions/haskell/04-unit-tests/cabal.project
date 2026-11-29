@@ -1,0 +1,12 @@
+-- Project-wide settings for cabal. Every cabal command run in this
+-- directory reads this file.
+
+-- The packages in this project: just the one in this directory.
+packages: .
+
+-- The compiler for this project: GHCup installs it as ghc-9.10.3.
+with-compiler: ghc-9.10.3
+
+-- The doctests read the .ghc.environment.* file this writes after each
+-- build to find the library and its dependencies.
+write-ghc-environment-files: always

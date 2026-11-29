@@ -1,0 +1,16 @@
+cabal-version:   3.0
+name:            blog-permalinks
+version:         0.1.0.0
+synopsis:        A tiny program that depends on our published library
+license:         BSD-3-Clause
+build-type:      Simple
+
+executable blog-permalinks
+    main-is:          Main.hs
+    build-depends:
+        base >=4.18 && <5,
+        text >=2.0 && <2.2,
+        yourhandle-slug ^>=0.1
+
+    default-language: GHC2021
+    ghc-options:      -Wall

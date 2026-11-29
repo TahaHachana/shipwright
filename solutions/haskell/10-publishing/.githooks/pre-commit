@@ -1,0 +1,11 @@
+#!/bin/sh
+# Checks formatting and lints before each commit. Enable it once per clone:
+#   git config core.hooksPath .githooks
+set -e
+
+files=$(git ls-files '*.hs')
+ormolu --mode check $files || {
+    echo "pre-commit: run 'ormolu --mode inplace \$(git ls-files '*.hs')' to fix the formatting" >&2
+    exit 1
+}
+hlint $files
