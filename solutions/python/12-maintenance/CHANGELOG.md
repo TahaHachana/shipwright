@@ -25,7 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The `slug` command-line tool (also `python -m slug`), reading arguments or
   standard input.
 - Type hints for the whole package (`py.typed`).
-- Published on PyPI as `yourhandle-slug`; the import name is still `slug`.
+- Distributed as `yourhandle-slug`; the import name is still `slug`.
 
 [Unreleased]: https://github.com/your-user/slug/compare/v0.2.0...HEAD
 [0.2.0]: https://github.com/your-user/slug/compare/v0.1.0...v0.2.0

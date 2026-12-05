@@ -24,7 +24,7 @@ requires-dist = [{ name = "yourhandle-slug", directory = "../10-publishing" }]
 
 [[package]]
 name = "yourhandle-slug"
-version = "0.1.0"
+version = "0.1.0rc1"
 source = { directory = "../10-publishing" }
 dependencies = [
     { name = "anyascii" },

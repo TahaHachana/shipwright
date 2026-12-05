@@ -40,8 +40,8 @@ installing it.
 | 7 | [Code quality](07-code-quality.md) | rustfmt, clippy, workspace lints, MSRV, git hooks |
 | 8 | [Documentation & community files](08-docs.md) | README, CHANGELOG, CONTRIBUTING, SECURITY |
 | 9 | [Continuous integration](09-ci.md) | GitHub Actions, matrices, caching, MSRV job |
-| 10 | [Packaging & publishing](10-publishing.md) | crate metadata, `cargo publish`, consuming your crate |
-| 11 | [Releasing](11-release.md) | SemVer, tags, release workflow, binaries & checksums |
+| 10 | [Packaging & publishing](10-publishing.md) | crate metadata, `cargo publish --dry-run`, consuming your crate |
+| 11 | [Releasing](11-release.md) | SemVer, tags, release workflow, binaries & checksums, trusted publishing to crates.io |
 | 12 | [Maintenance](12-maintenance.md) | Dependabot, templates, the issue → PR → release loop |
 
 The reference solution for each stage is in

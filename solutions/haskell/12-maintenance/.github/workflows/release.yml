@@ -67,9 +67,35 @@ jobs:
             slug-*.zip
           if-no-files-found: error
 
+  package:
+    name: Source and documentation tarballs
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: haskell-actions/setup@v2
+        id: setup
+        with:
+          ghc-version: ${{ env.GHC_VERSION }}
+          cabal-version: ${{ env.CABAL_VERSION }}
+      # The two files Hackage takes. This project stops here; a real one would
+      # upload them to Hackage at this point (see stage 10).
+      - name: Build
+        run: |
+          cabal configure --with-compiler "${{ steps.setup.outputs.ghc-exe }}"
+          cabal sdist
+          cabal haddock lib:yourhandle-slug --haddock-for-hackage
+          mkdir out
+          cp dist-newstyle/sdist/*.tar.gz dist-newstyle/*-docs.tar.gz out/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package
+          path: out/
+          if-no-files-found: error
+
   release:
     name: Publish GitHub release
-    needs: build
+    needs: [build, package]
     runs-on: ubuntu-latest
     permissions:
       contents: write # needed to create the release
@@ -101,27 +127,3 @@ jobs:
         run: >
           gh release create "$GITHUB_REF_NAME" dist/*
           --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md
-
-  hackage:
-    name: Publish on Hackage
-    needs: release
-    runs-on: ubuntu-latest
-    environment: hackage # holds the HACKAGE_TOKEN secret
-    steps:
-      - uses: actions/checkout@v7
-      - uses: haskell-actions/setup@v2
-        id: setup
-        with:
-          ghc-version: ${{ env.GHC_VERSION }}
-          cabal-version: ${{ env.CABAL_VERSION }}
-      - name: Build the package and its documentation
-        run: |
-          cabal configure --with-compiler "${{ steps.setup.outputs.ghc-exe }}"
-          cabal sdist
-          cabal haddock lib:yourhandle-slug --haddock-for-hackage
-      - name: Upload
-        env:
-          HACKAGE_TOKEN: ${{ secrets.HACKAGE_TOKEN }}
-        run: |
-          cabal upload --publish --token "$HACKAGE_TOKEN" dist-newstyle/sdist/*.tar.gz
-          cabal upload --publish --token "$HACKAGE_TOKEN" --documentation dist-newstyle/*-docs.tar.gz

@@ -3,7 +3,7 @@
 <div class="stage-goal">
 
 **Goal:** version 0.1.0: a dated changelog section, an annotated tag, and a
-workflow that builds once, publishes to PyPI with **trusted publishing** (no
+workflow that builds once, publishes to TestPyPI with **trusted publishing** (no
 token anywhere), and creates a GitHub Release with the same files, notes and
 checksums.
 
@@ -16,10 +16,11 @@ credentials that PyPI only issues to *your* workflow, for *your* project. Read
 
 ## Task 11.1 — Changelog
 
-The version lives in `pyproject.toml` (`uv version` shows and bumps it). It's
-already `0.1.0`. Rename `## [Unreleased]` to `## [0.1.0] - YYYY-MM-DD`, add a
+The version lives in `pyproject.toml` (`uv version` shows and bumps it). Set it
+to the final `0.1.0` with `uv version 0.1.0`. Rename `## [Unreleased]` to `## [0.1.0] - YYYY-MM-DD`, add a
 fresh `## [Unreleased]`, and update the links.
 
+- [ ] `uv version --short` prints `0.1.0`
 - [ ] `CHANGELOG.md` has a dated `0.1.0` section
 
 <details class="solution">
@@ -33,22 +34,25 @@ fresh `## [Unreleased]`, and update the links.
 
 ## Task 11.2 — Configure trusted publishing
 
-On [pypi.org](https://pypi.org) (the real one now): log in, enable 2FA, then
-under *Your account → Publishing* add a **pending publisher** for the project
-`yourhandle-slug`. A pending publisher lets the *first* upload create the
-project. Enter your GitHub user, the repository, the workflow file name
-`release.yml`, and the environment name `pypi`.
+On [test.pypi.org](https://test.pypi.org), open your project `yourhandle-slug`
+(stage 10 created it) and under *Manage → Publishing* add a **trusted
+publisher**: your GitHub user, the repository, the workflow file name
+`release.yml`, and the environment name `testpypi`.
 
-In your GitHub repository, create the environment `pypi` (*Settings →
+In your GitHub repository, create the environment `testpypi` (*Settings →
 Environments*). Optionally require your approval for each deployment.
 
-- [ ] PyPI lists the pending publisher
+Everything here works the same on the real PyPI, which is what you'd use for a
+project of your own: the trusted publisher goes on pypi.org, and the workflow
+drops one line. This book stays on TestPyPI, where tutorial packages belong.
+
+- [ ] TestPyPI lists the trusted publisher
 
 <details class="hint">
 <summary>Hint 1 — how it works</summary>
 
 The workflow asks GitHub for a signed OIDC token saying "this is
-workflow `release.yml` in repo `you/slug`, environment `pypi`". PyPI checks it
+workflow `release.yml` in repo `you/slug`, environment `testpypi`". TestPyPI checks it
 against the publisher you registered and hands back a token valid for a few
 minutes. No secret is ever stored. See the
 [PyPI docs](https://docs.pypi.org/trusted-publishers/).
@@ -62,8 +66,9 @@ jobs:
 
 1. **build**: check that the tag matches `uv version --short`, run the tests,
    `uv build`, `twine check`, and upload `dist/` as an artifact,
-2. **pypi**: in the `pypi` environment with `id-token: write`, publish the
-   artifact with [`pypa/gh-action-pypi-publish`](https://github.com/pypa/gh-action-pypi-publish),
+2. **testpypi**: in the `testpypi` environment with `id-token: write`, publish the
+   artifact with [`pypa/gh-action-pypi-publish`](https://github.com/pypa/gh-action-pypi-publish)
+   (its `repository-url` input points it at TestPyPI),
 3. **github-release**: with `contents: write`, create the release with notes from
    the changelog, the distributions, and `SHA256SUMS`.
 
@@ -72,7 +77,7 @@ jobs:
 <details class="hint">
 <summary>Hint 1 — build once</summary>
 
-Build in one job and pass the files along as an artifact. What's on PyPI and on
+Build in one job and pass the files along as an artifact. What's on TestPyPI and on
 the GitHub release are then byte-for-byte the same files, and the job holding
 publishing credentials never runs your build or tests.
 
@@ -88,7 +93,7 @@ publishing credentials never runs your build or tests.
 ```
 
 The PyPA action also uploads **attestations** ([PEP 740](https://peps.python.org/pep-0740/)):
-signed statements, visible on PyPI, that the files were built by this workflow
+signed statements, visible on the package index, that the files were built by this workflow
 from this repository.
 
 </details>
@@ -96,13 +101,10 @@ from this repository.
 ## Task 11.4 — Tag and release
 
 Commit everything, make sure CI is green, then tag `v0.1.0` (annotated) and push
-the tag. Watch the workflow, then install your package from the real index.
-
-Publishing to PyPI is optional in this book: your name will be there for good.
-Without it, delete the `pypi` job and keep the GitHub release.
+the tag. Watch the workflow, then run your CLI from TestPyPI.
 
 - [ ] the GitHub release has the wheel, the sdist and `SHA256SUMS`
-- [ ] `uvx --from yourhandle-slug slug --version` prints `slug 0.1.0` (if you published)
+- [ ] `https://test.pypi.org/project/yourhandle-slug/0.1.0/` exists
 
 <details class="solution">
 <summary>Solution</summary>
@@ -113,11 +115,15 @@ git push && gh run watch                    # CI green?
 git tag -a v0.1.0 -m "v0.1.0"
 git push origin v0.1.0
 gh run watch                                # the Release workflow
-uvx --from yourhandle-slug slug --version
+uvx --index https://test.pypi.org/simple/ --from yourhandle-slug slug --version
 ```
 
+uv looks for each package on TestPyPI first and falls back to PyPI, where
+`anyascii` lives. That's fine for a one-off command, but anyone could upload an
+`anyascii` to TestPyPI: in a project, pin the index per package as in stage 10.
+
 A release went wrong after the upload? You can't replace the files. *Yank* the
-version on PyPI (installers then skip it unless it's pinned exactly) and release
+version on the index (installers then skip it unless it's pinned exactly) and release
 0.1.1.
 
 </details>
@@ -136,5 +142,5 @@ shipwright-verify python 11
 
 - Automate version bumps and changelogs with
   [release-please](https://github.com/googleapis/release-please).
-- Verify the attestations of a release: `gh attestation verify` or PyPI's
+- Verify the attestations of a release: `gh attestation verify` or TestPyPI's
   *Provenance* view on each file.

@@ -16,7 +16,13 @@ check_grep "$release" 'contents: write' "has permission to create releases"
 check_grep "$release" 'windows' "builds a Windows binary"
 check_grep "$release" 'macos' "builds a macOS binary"
 check_grep "$release" 'sha256sum|shasum' "publishes checksums"
-check_grep "$release" 'cabal upload' "uploads the package to Hackage"
+check_grep "$release" 'cabal sdist' "builds the source tarball"
+check_grep "$release" 'haddock-for-hackage' "builds the documentation tarball"
+if grep -Eq '^[^#]*cabal upload' "$release" 2>/dev/null; then
+    fail "the workflow uploads to Hackage" "this book stops at the tarballs: remove cabal upload (see stage 10)"
+else
+    pass "the workflow doesn't upload to Hackage"
+fi
 if command -v actionlint >/dev/null; then
     check_run "actionlint is happy" "fix the problems above" actionlint "$release"
 else

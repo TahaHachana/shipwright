@@ -15,11 +15,13 @@ and limiting the length at a word boundary.
 
 ## Install the command-line tool
 
-With [GHCup](https://www.haskell.org/ghcup/) and cabal:
+With [GHCup](https://www.haskell.org/ghcup/) and cabal, from a clone of this
+repository:
 
 ```sh
-cabal update
-cabal install yourhandle-slug
+git clone https://github.com/your-user/slug
+cd slug
+cabal install exe:slug
 ```
 
 ## Use the command-line tool
@@ -42,7 +44,17 @@ option --sep: invalid separator 'x': it must be an ASCII punctuation character
 
 ## Use the library
 
-Add `yourhandle-slug ^>=0.1` to the `build-depends` of your component, then:
+Add `yourhandle-slug ^>=0.1` to the `build-depends` of your component, and
+fetch it from git in your `cabal.project`:
+
+```text
+source-repository-package
+  type: git
+  location: https://github.com/your-user/slug
+  tag: v0.1.0.0
+```
+
+Then:
 
 ```haskell
 {-# LANGUAGE OverloadedStrings #-}
@@ -58,8 +70,7 @@ main = do
     Right sep -> T.putStrLn (slugifyWith (setMaxLength 9 (setSeparator sep defaultOptions)) "One Two Three") -- one_two
 ```
 
-The API documentation is on
-[Hackage](https://hackage.haskell.org/package/yourhandle-slug).
+For the API documentation, run `cabal haddock --open`.
 
 ## Supported GHC versions
 

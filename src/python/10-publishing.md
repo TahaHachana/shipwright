@@ -3,12 +3,15 @@
 <div class="stage-goal">
 
 **Goal:** a unique distribution name, complete metadata, a wheel and an sdist you
-have inspected, a real upload to **TestPyPI**, and your package installed from
-there by a separate project, with dependencies still coming from PyPI.
+have inspected, a release candidate uploaded to **TestPyPI**, and your package
+installed from there by a separate project, with dependencies still coming from
+PyPI.
 
-**Why it matters:** PyPI is a real upload, and a version can never be uploaded
-twice, even after you delete it. TestPyPI is a separate, disposable copy of
-PyPI made for exactly this rehearsal.
+**Why it matters:** a version can never be uploaded twice, even after you delete
+it, so packaging carefully is part of the job. TestPyPI is a separate copy of
+PyPI made for rehearsals and for learning projects like this one: the Python
+Packaging User Guide asks that tutorial packages go there, not to the real
+index. This book never publishes `slug` on PyPI.
 
 </div>
 
@@ -44,10 +47,14 @@ constant.
 Add what PyPI displays and users search for: `keywords`, `classifiers`
 (including every supported Python version and `Typing :: Typed`), and
 `[project.urls]`. Remove placeholder `authors` data you don't want published.
-Switch the README's install instructions to `uv tool install yourhandle-slug` and
-`uv add yourhandle-slug`.
+Mark this version as a **release candidate**, `0.1.0rc1`: stage 11 publishes the
+real `0.1.0`, and a version you upload now can never be uploaded again.
+
+Keep the README's install instructions pointing at git: the package won't be on
+PyPI.
 
 - [ ] every classifier comes from [the official list](https://pypi.org/classifiers/)
+- [ ] `uv version --short` prints `0.1.0rc1`
 
 <details class="solution">
 <summary>Solution for 10.1 and 10.2</summary>
@@ -100,17 +107,17 @@ files to the sdist.
 
 ```console
 $ uv build
-Successfully built dist/yourhandle_slug-0.1.0.tar.gz
-Successfully built dist/yourhandle_slug-0.1.0-py3-none-any.whl
+Successfully built dist/yourhandle_slug-0.1.0rc1.tar.gz
+Successfully built dist/yourhandle_slug-0.1.0rc1-py3-none-any.whl
 $ unzip -l dist/*.whl
   slug/__init__.py  slug/__main__.py  slug/_core.py  slug/cli.py  slug/py.typed
-  yourhandle_slug-0.1.0.dist-info/licenses/LICENSE
-  yourhandle_slug-0.1.0.dist-info/entry_points.txt  ...METADATA  ...RECORD  ...WHEEL
+  yourhandle_slug-0.1.0rc1.dist-info/licenses/LICENSE
+  yourhandle_slug-0.1.0rc1.dist-info/entry_points.txt  ...METADATA  ...RECORD  ...WHEEL
 $ tar -tzf dist/*.tar.gz | grep tests
-yourhandle_slug-0.1.0/tests/test_cli.py ...
+yourhandle_slug-0.1.0rc1/tests/test_cli.py ...
 $ uvx twine check --strict dist/*
-Checking dist/yourhandle_slug-0.1.0-py3-none-any.whl: PASSED
-Checking dist/yourhandle_slug-0.1.0.tar.gz: PASSED
+Checking dist/yourhandle_slug-0.1.0rc1-py3-none-any.whl: PASSED
+Checking dist/yourhandle_slug-0.1.0rc1.tar.gz: PASSED
 ```
 
 `py3-none-any` in the wheel name means "any Python 3, no compiled code, any
@@ -141,8 +148,8 @@ uv publish --index testpypi --token pypi-AgENdGVzdC5weXBpLm9yZw...
 
 The token is passed on the command line or with the `UV_PUBLISH_TOKEN`
 environment variable, and never written into a file in the repository. Uploaded a
-broken version? Bump the version (`uv version --bump patch`): a filename can never
-be reused, even after deleting.
+broken candidate? Bump it (`uv version 0.1.0rc2`): a filename can never be
+reused, even after deleting.
 
 </details>
 
@@ -153,11 +160,12 @@ install your package three ways, one at a time:
 
 1. from **TestPyPI**: only `yourhandle-slug` should come from there, while its
    dependency `anyascii` must still come from PyPI (TestPyPI doesn't have it!),
+   and uv picks the release candidate because it's the only version there,
 2. from **git**, pinned to a tag or commit,
 3. from your **local checkout**.
 
 Also install the CLI as a global tool from your checkout, the way users will
-from PyPI after stage 11: `uv tool install .`, then `slug --version` from
+from git: `uv tool install .`, then `slug --version` from
 anywhere. (`uv tool uninstall yourhandle-slug` removes it.)
 
 - [ ] `uv run main.py` works with each source
@@ -204,7 +212,7 @@ $ uv run main.py
 From your `slug` project:
 
 ```sh
-git add -A && git commit -m "Prepare the package for PyPI"
+git add -A && git commit -m "Prepare the package for publishing"
 shipwright-verify python 10
 ```
 

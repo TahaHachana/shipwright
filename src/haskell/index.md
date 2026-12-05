@@ -1,6 +1,6 @@
 # Haskell track
 
-In this track you build `slug` in Haskell and ship it: a library on
+In this track you build `slug` in Haskell and ship it: a library packaged for
 [Hackage](https://hackage.haskell.org) with its documentation, a CLI with
 prebuilt binaries on GitHub Releases, CI across four GHC versions and three
 operating systems, and a maintenance routine.
@@ -30,8 +30,8 @@ You need git, a GitHub account, and [GHCup](https://www.haskell.org/ghcup/).
 | Multi-package repositories | several packages in one `cabal.project` |
 | Formatter / linter | [ormolu](https://github.com/tweag/ormolu) / [HLint](https://github.com/ndmitchell/hlint) |
 | Tests | [hspec](https://hspec.github.io), [QuickCheck](https://hackage.haskell.org/package/QuickCheck), doctests with [doctest-parallel](https://hackage.haskell.org/package/doctest-parallel) |
-| API docs | Haddock (`cabal haddock`), hosted on Hackage |
-| Package registry | [Hackage](https://hackage.haskell.org), with package candidates to practise |
+| API docs | Haddock (`cabal haddock`), hosted on Hackage for published packages |
+| Package registry | [Hackage](https://hackage.haskell.org) (this book stops before uploading: see stage 10) |
 | Versioning | the [PVP](https://pvp.haskell.org): `A.B.C.D`, where `A.B` is the major version |
 
 ## Stages
@@ -47,8 +47,8 @@ You need git, a GitHub account, and [GHCup](https://www.haskell.org/ghcup/).
 | 7 | [Code quality](07-code-quality.md) | ormolu, HLint, GHC warnings, `tested-with`, git hooks |
 | 8 | [Documentation & community files](08-docs.md) | Haddock coverage, README, CHANGELOG, CONTRIBUTING |
 | 9 | [Continuous integration](09-ci.md) | `haskell-actions/setup`, a GHC matrix, caching the cabal store |
-| 10 | [Packaging & publishing](10-publishing.md) | metadata, `cabal check`, `cabal sdist`, package candidates |
-| 11 | [Releasing](11-release.md) | the PVP, tags, binaries, publishing on Hackage from CI |
+| 10 | [Packaging & publishing](10-publishing.md) | metadata, `cabal check`, `cabal sdist`, docs for Hackage |
+| 11 | [Releasing](11-release.md) | the PVP, tags, binaries, release tarballs from CI |
 | 12 | [Maintenance](12-maintenance.md) | `cabal outdated`, Hackage revisions, the issue → PR → release loop |
 
 The reference solution for each stage is in

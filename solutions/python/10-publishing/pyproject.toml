@@ -3,7 +3,7 @@
 # Prefix yours with your handle; `import slug` keeps working thanks to
 # [tool.uv.build-backend] module-name below.
 name = "yourhandle-slug"
-version = "0.1.0"
+version = "0.1.0rc1"
 description = "Turn any text into a clean, URL-friendly slug"
 readme = "README.md"
 authors = [

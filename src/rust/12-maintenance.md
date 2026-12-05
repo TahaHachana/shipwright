@@ -177,7 +177,7 @@ git switch main && git pull
 # date the changelog, then:
 cargo build && git commit -am "Release 0.2.0"
 git push && git tag -a v0.2.0 -m "v0.2.0" && git push origin v0.2.0
-cargo publish --workspace       # if you publish to crates.io
+# the release workflow also publishes to crates.io, if you opted in
 ```
 
 </details>
