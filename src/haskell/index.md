@@ -18,9 +18,7 @@ classes, `Maybe` and `Either`, `do` notation, and modules. If not,
 [Learn You a Haskell](https://learnyouahaskell.github.io) or the
 [Haskell MOOC](https://haskell.mooc.fi) are enough.
 
-You need git, a GitHub account, and either a container engine with the dev
-container CLI (see [the background chapter](../common/devcontainers.md)) or
-[GHCup](https://www.haskell.org/ghcup/) installed natively.
+You need git, a GitHub account, and [GHCup](https://www.haskell.org/ghcup/).
 
 ## The ecosystem at a glance
 
@@ -40,7 +38,7 @@ container CLI (see [the background chapter](../common/devcontainers.md)) or
 
 | # | Stage | You will learn |
 |---|-------|----------------|
-| 1 | [Isolated dev environment](01-dev-environment.md) | dev containers, GHCup, pinning GHC in `cabal.project` |
+| 1 | [Development environment](01-dev-environment.md) | GHCup, pinning GHC in `cabal.project` |
 | 2 | [Git repository & project layout](02-project-init.md) | `cabal init`, components, `cabal.project`, BSD-3-Clause |
 | 3 | [The library](03-library.md) | export lists, smart constructors, `Either`, `Text`, Haddock |
 | 4 | [Tests](04-unit-tests.md) | hspec, QuickCheck properties, test vectors, doctests |

@@ -1,9 +1,9 @@
-# Stage 1 — Isolated dev environment
+# Stage 1 — Development environment
 
 <div class="stage-goal">
 
-**Goal:** a project directory with a dev container and a `global.json` that
-selects which .NET SDK builds the project.
+**Goal:** a project directory with a `global.json` that selects which .NET SDK
+builds the project.
 
 **Why it matters:** .NET developers often have several SDKs installed side by
 side. Without a `global.json`, `dotnet` silently uses the newest one, and a
@@ -11,55 +11,40 @@ contributor's build can differ from yours or CI's.
 
 </div>
 
-Read [Isolated environments & dev containers](../common/devcontainers.md) first if
-dev containers are new to you.
+Read [Isolated environments](../common/environments.md) first if toolchain
+pinning is new to you.
 
 ## Task 1.1 — Install the tools
 
-Install a container engine (Podman or Docker) and the dev container CLI.
+Install the [.NET 10 SDK](https://dot.net) and the
+[GitHub CLI](https://cli.github.com) (`gh`), which you'll use from stage 2 on.
 
-- [ ] `podman --version` (or `docker --version`) prints a version
-- [ ] `devcontainer --version` prints a version
-
-> **Going native instead?** Install the [.NET 10 SDK](https://dot.net) (on Linux,
-> your distribution's package or the `dotnet-install.sh` script), skip to task 1.3,
-> and ignore container-related warnings from the checker.
-
-## Task 1.2 — Describe the environment
-
-Create a directory `slug` (your repository from now on) and add
-`.devcontainer/devcontainer.json` using the official .NET image, with the GitHub
-CLI feature and telemetry turned off.
-
-- [ ] `devcontainer up --workspace-folder .` succeeds (add `--docker-path podman` for Podman)
-- [ ] `devcontainer exec --workspace-folder . dotnet --version` prints a 10.0 version
+- [ ] `dotnet --list-sdks` lists a 10.0 SDK
+- [ ] `gh --version` prints a version
 
 <details class="hint">
-<summary>Hint 1 — telemetry</summary>
+<summary>Hint 1 — installing</summary>
+
+On Linux, use your distribution's `dotnet-sdk-10.0` package, or Microsoft's
+[`dotnet-install.sh`](https://learn.microsoft.com/dotnet/core/tools/dotnet-install-script),
+which installs into `~/.dotnet` without root and can install several SDKs side
+by side: `./dotnet-install.sh --channel 10.0`.
+
+</details>
+
+<details class="hint">
+<summary>Hint 2 — telemetry</summary>
 
 The .NET CLI collects usage data by default. `DOTNET_CLI_TELEMETRY_OPTOUT=1`
-turns it off and `DOTNET_NOLOGO=1` hides the first-run banner. Set both in
-`containerEnv`.
+turns it off and `DOTNET_NOLOGO=1` hides the first-run banner. Export both in
+your shell profile.
 
 </details>
 
-<details class="solution">
-<summary>Solution</summary>
+## Task 1.2 — Pin the SDK
 
-`.devcontainer/devcontainer.json`:
-
-```jsonc
-{{#include ../../solutions/fsharp/01-dev-environment/.devcontainer/devcontainer.json}}
-```
-
-Stage 2 adds `dotnet restore` to `postCreateCommand`, and stage 7 adds
-`dotnet tool restore`.
-
-</details>
-
-## Task 1.3 — Pin the SDK
-
-Create a `global.json` that requires a .NET 10 SDK, from the first 10.0 release on.
+Create a directory `slug` (your repository from now on) with a `global.json`
+that requires a .NET 10 SDK, from the first 10.0 release on.
 
 - [ ] `dotnet --version` in the project directory prints a 10.0 SDK
 
@@ -85,6 +70,12 @@ writes the file. See [global.json overview](https://learn.microsoft.com/dotnet/c
 <details class="solution">
 <summary>Solution</summary>
 
+```sh
+mkdir slug && cd slug
+dotnet new globaljson --sdk-version 10.0.100 --roll-forward latestFeature
+dotnet --version
+```
+
 `global.json`:
 
 ```json
@@ -103,7 +94,7 @@ that 10.0.100 really works.
 <div class="checkpoint">
 
 Install the checker (see [How to use this book](../how-to-use.md#installing-the-checker)),
-then from the project root, inside the container:
+then from the project root:
 
 ```sh
 shipwright-verify fsharp 1
@@ -115,3 +106,5 @@ shipwright-verify fsharp 1
 
 - `dotnet --list-sdks` shows every SDK installed. Try a `global.json` asking for
   one you don't have, and read the error.
+- For editor support, [FsAutoComplete](https://github.com/ionide/FsAutoComplete)
+  is the F# language server: `dotnet tool install -g fsautocomplete`.

@@ -82,8 +82,7 @@ Added to `Directory.Build.props`:
 ## Task 7.3 — A pre-commit hook everyone can use
 
 Store a `pre-commit` hook in a committed `.githooks/` directory that checks
-formatting and builds, and point git at it. Add `dotnet tool restore` to the dev
-container's `postCreateCommand`.
+formatting and builds, and point git at it.
 
 - [ ] `git config core.hooksPath` prints `.githooks`
 

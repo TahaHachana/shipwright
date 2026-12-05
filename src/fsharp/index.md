@@ -17,9 +17,8 @@ pattern matching, pipelines, `Result` and `Option`, and modules. If not,
 [F# for Fun and Profit](https://fsharpforfunandprofit.com/) or
 [the F# docs tour](https://learn.microsoft.com/dotnet/fsharp/tour) are enough.
 
-You need git, a GitHub account, and either a container engine with the dev
-container CLI (see [the background chapter](../common/devcontainers.md)) or the
-[.NET 10 SDK](https://dot.net) installed natively.
+You need git, a GitHub account, and the
+[.NET 10 SDK](https://dot.net).
 
 ## The ecosystem at a glance
 
@@ -40,7 +39,7 @@ container CLI (see [the background chapter](../common/devcontainers.md)) or the
 
 | # | Stage | You will learn |
 |---|-------|----------------|
-| 1 | [Isolated dev environment](01-dev-environment.md) | dev containers, `global.json`, SDK feature bands |
+| 1 | [Development environment](01-dev-environment.md) | `global.json`, SDK feature bands |
 | 2 | [Git repository & project layout](02-project-init.md) | solutions, projects, `Directory.Build.props` |
 | 3 | [The library](03-library.md) | signature files, `Result`-based validation, C# interop |
 | 4 | [Tests](04-unit-tests.md) | xUnit, theories, `InternalsVisibleTo` |

@@ -23,8 +23,7 @@ reports. Look at the result in a browser.
 <details class="hint">
 <summary>Hint 1</summary>
 
-`cargo doc --open` opens the docs. Inside a container, open
-`target/doc/slug/index.html` from the host instead, since the directory is shared.
+`cargo doc --open` opens the docs.
 Once the crate is published, [docs.rs](https://docs.rs) builds and hosts these
 docs automatically.
 
@@ -78,8 +77,7 @@ format. Everything so far goes under `## [Unreleased]`, grouped under
 
 Add:
 
-- `CONTRIBUTING.md`: how to report bugs, set up the environment (container and
-  native), enable the hooks, and the checks to run before a pull request,
+- `CONTRIBUTING.md`: how to report bugs, set up the environment, enable the hooks, and the checks to run before a pull request,
 - `CODE_OF_CONDUCT.md`: adopt the Contributor Covenant, with a contact address,
 - `SECURITY.md`: supported versions and a **private** reporting channel.
 

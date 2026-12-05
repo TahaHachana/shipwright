@@ -10,14 +10,7 @@ what you expected and what you got, plus `slug --version` and `rustc --version`.
 
 ## Development setup
 
-The easiest way to get the right toolchain is the dev container:
-
-```sh
-devcontainer up --workspace-folder .
-devcontainer exec --workspace-folder . bash
-```
-
-Or install Rust with [rustup](https://rustup.rs); `rust-toolchain.toml` selects
+Install Rust with [rustup](https://rustup.rs); `rust-toolchain.toml` selects
 the right version automatically.
 
 Then enable the git hooks once:

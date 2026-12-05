@@ -13,7 +13,7 @@ navigate. A license is what makes the code open source at all. See
 
 ## Task 2.1 — Initialize the repository
 
-In your project directory (inside the container, or natively), create a git
+In your project directory, create a git
 repository whose default branch is `main`, and add:
 
 - a `.gitignore` that ignores Cargo's build directory,
@@ -209,8 +209,7 @@ Look at `git status` before `git add -A`: if `target/` shows up, fix
 <summary>Hint 2</summary>
 
 `gh repo create` can create the repository, add the remote and push in one go.
-Run `gh auth login` once first. The dev container has `gh` thanks to the
-feature from stage 1.
+Run `gh auth login` once first.
 
 </details>
 

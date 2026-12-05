@@ -7,8 +7,8 @@ The same concerns, eight communities. Tools in *italics* are common alternatives
 | | Toolchain pin | Build / package tool | Manifest | Lockfile |
 |---|---|---|---|---|
 | **Rust** | `rust-toolchain.toml` (rustup) | cargo | `Cargo.toml` | `Cargo.lock` |
-| **C** | compiler in the container image | CMake *(Meson, Make)* | `CMakeLists.txt` | *(vcpkg/Conan lockfiles)* |
-| **C++** | compiler in the container image | CMake *(Meson, Bazel)* | `CMakeLists.txt`, `vcpkg.json` | vcpkg baseline / `conan.lock` |
+| **C** | none *(minimum versions + CI matrix)* | CMake *(Meson, Make)* | `CMakeLists.txt` | *(vcpkg/Conan lockfiles)* |
+| **C++** | none *(minimum versions + CI matrix)* | CMake *(Meson, Bazel)* | `CMakeLists.txt`, `vcpkg.json` | vcpkg baseline / `conan.lock` |
 | **Go** | `go` / `toolchain` lines in `go.mod` | go | `go.mod` | `go.sum` (checksums) |
 | **Haskell** | GHCup + `with-compiler` | cabal *(stack)* | `*.cabal`, `cabal.project` | `index-state` / `cabal.project.freeze` *(stack.yaml.lock)* |
 | **F#** | `global.json` | dotnet | `*.fsproj` | `packages.lock.json` |

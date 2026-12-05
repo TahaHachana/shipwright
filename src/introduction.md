@@ -62,7 +62,7 @@ hints you can reveal one at a time, a full reference solution, and a
 
 - A computer running Linux, macOS or Windows (with WSL 2).
 - Git, and a GitHub account.
-- A container engine — [Podman](https://podman.io) or Docker — for the isolated
-  environments. Every track also explains how to work without containers.
+- The language's toolchain manager (rustup, uv, GHCup…). Each track's first
+  stage installs it.
 - Any editor. The book never assumes one: Helix, Vim, Emacs, VS Code and friends
   all work.

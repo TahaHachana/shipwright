@@ -145,6 +145,6 @@ shipwright-verify c 7
 
 ## Going further
 
-- Run the tests under [Valgrind](https://valgrind.org) (it's in the dev container):
+- Run the tests under [Valgrind](https://valgrind.org) (your distribution packages it):
   `valgrind --leak-check=full ./build/dev/tests/test_slug`.
-- `cppcheck --enable=all src cli` is another static analyzer, also in the image.
+- `cppcheck --enable=all src cli` is another static analyzer, also packaged by most distributions.

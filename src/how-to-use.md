@@ -71,12 +71,6 @@ A failed check tells you what is wrong and usually how to fix it. Warnings (`!`)
 never fail a stage; they flag things the checker can't see, like whether your CI
 run on GitHub is green.
 
-> **Running inside a container?** The checker must run where your toolchain is.
-> If you use the dev container from stage 1, run the two commands above *inside* the
-> container (`devcontainer exec --workspace-folder . bash`). Re-run them if you
-> rebuild the container, or put them in your
-> [dotfiles](common/devcontainers.md#bring-your-own-editor-and-dotfiles).
-
 To update the checker later: `git -C ~/.local/share/shipwright pull`.
 
 ## Conventions

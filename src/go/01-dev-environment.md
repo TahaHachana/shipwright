@@ -1,9 +1,9 @@
-# Stage 1 — Isolated dev environment
+# Stage 1 — Development environment
 
 <div class="stage-goal">
 
-**Goal:** a project directory with a dev container and a `go.mod` that pins the
-Go release everyone builds with, and declares the oldest one you support.
+**Goal:** a project directory with a `go.mod` that pins the Go release everyone
+builds with, and declares the oldest one you support.
 
 **Why it matters:** the first thing a would-be contributor does is try to build
 your project. Go makes pinning unusually easy: one line in `go.mod`, and every
@@ -11,67 +11,33 @@ your project. Go makes pinning unusually easy: one line in `go.mod`, and every
 
 </div>
 
-Read [Isolated environments & dev containers](../common/devcontainers.md) first if
-dev containers are new to you.
+Read [Isolated environments](../common/environments.md) first if toolchain
+pinning is new to you.
 
 ## Task 1.1 — Install the tools
 
-Install a container engine (Podman or Docker) and the dev container CLI.
+Install any Go release, 1.21 or newer, from [go.dev/dl](https://go.dev/dl/) or
+your package manager, and the [GitHub CLI](https://cli.github.com) (`gh`),
+which you'll use from stage 2 on. The Go you install only has to be recent
+enough to read `go.mod`: it fetches the exact release your project pins by itself.
 
-- [ ] `podman --version` (or `docker --version`) prints a version
-- [ ] `devcontainer --version` prints a version
-
-> **Going native instead?** Install any Go release from [go.dev/dl](https://go.dev/dl/)
-> (1.21 or newer), skip to task 1.3, and ignore container-related warnings from
-> the checker.
-
-## Task 1.2 — Describe the environment
-
-Create a directory `slug` (your repository from now on) and add
-`.devcontainer/devcontainer.json` that:
-
-- uses the official Go dev container image,
-- adds the GitHub CLI as a *feature*,
-- downloads the module's toolchain and dependencies after the container is created.
-
-- [ ] `devcontainer up --workspace-folder .` succeeds (add `--docker-path podman` for Podman)
-- [ ] `devcontainer exec --workspace-folder . go version` prints a version
+- [ ] `go version` prints go1.21 or newer
+- [ ] `gh --version` prints a version
 
 <details class="hint">
-<summary>Hint 1 — the image</summary>
+<summary>Hint 1 — the language server</summary>
 
-`mcr.microsoft.com/devcontainers/go:1-bookworm`. It also comes with common Go
-tools such as `gopls`, the language server: run `ls "$(go env GOPATH)/bin"`
-inside the container to see them.
-
-</details>
-
-<details class="solution">
-<summary>Solution</summary>
-
-`.devcontainer/devcontainer.json`:
-
-```jsonc
-{{#include ../../solutions/go/01-dev-environment/.devcontainer/devcontainer.json}}
-```
-
-```sh
-mkdir slug && cd slug
-mkdir .devcontainer
-$EDITOR .devcontainer/devcontainer.json
-devcontainer up --docker-path podman --workspace-folder .
-devcontainer exec --docker-path podman --workspace-folder . bash
-```
-
-`go mod download` fails until task 1.3 creates `go.mod`. Create it first, or
-rebuild the container afterwards.
+`go install golang.org/x/tools/gopls@latest` installs `gopls`, the language
+server most editors use for Go, into `$(go env GOPATH)/bin`. Put that directory
+on your `PATH`.
 
 </details>
 
-## Task 1.3 — Pin the toolchain in go.mod
+## Task 1.2 — Pin the toolchain in go.mod
 
-`go.mod` defines your *module*. Its path is the import path people will use.
-It also carries two version lines:
+Create a directory `slug` (your repository from now on). `go.mod` defines your
+*module*. Its path is the import path people will use. It also carries two
+version lines:
 
 - `go 1.26.0` is the **minimum** Go version needed to build your module. It
   applies to your *users* too: a project that depends on you must use at least
@@ -100,7 +66,8 @@ and `go mod edit -toolchain=…`. Find the latest release on
 <summary>Hint 2 — it didn't switch?</summary>
 
 Check `go env GOTOOLCHAIN`. If it says `local`, something (an environment
-variable or `go env -w`) disabled switching. `go env -u GOTOOLCHAIN` resets it.
+variable, `go env -w`, or a distribution's packaging) disabled switching.
+`go env -u GOTOOLCHAIN` resets it.
 
 </details>
 
@@ -108,6 +75,7 @@ variable or `go env -w`) disabled switching. `go env -u GOTOOLCHAIN` resets it.
 <summary>Solution</summary>
 
 ```sh
+mkdir slug && cd slug
 go mod init github.com/YOUR-USER/slug
 go mod edit -go=1.26.0 -toolchain=go1.27.4
 go version         # go: downloading go1.27.4 ... then: go version go1.27.4
@@ -129,7 +97,7 @@ from the start: changing a module path later means changing every import.
 <div class="checkpoint">
 
 Install the checker (see [How to use this book](../how-to-use.md#installing-the-checker)),
-then from the project root, inside the container:
+then from the project root:
 
 ```sh
 shipwright-verify go 1
@@ -141,4 +109,4 @@ shipwright-verify go 1
 
 - Read [Go Toolchains](https://go.dev/doc/toolchain) for the full story of
   `GOTOOLCHAIN`, `go` and `toolchain` lines.
-- Try GitHub Codespaces or [DevPod](https://devpod.sh) with the same file.
+- `go env GOROOT` inside and outside the project shows where each toolchain lives.

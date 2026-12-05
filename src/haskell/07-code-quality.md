@@ -23,8 +23,8 @@ every Haskell file. Look at the diff before you commit it.
 <summary>Hint 1 — installing a pinned version</summary>
 
 `cabal install ormolu-0.9.0.0` builds it with your GHC and puts it in
-`~/.local/bin`. Write the version down (in `CONTRIBUTING.md` and the dev
-container script) so everyone formats the same way: two versions of a
+`~/.local/bin`. Write the version down (`CONTRIBUTING.md` in stage 8,
+CI in stage 9) so everyone formats the same way: two versions of a
 formatter can disagree.
 
 </details>
@@ -178,13 +178,6 @@ hook. CI builds every commit.
 chmod +x .githooks/pre-commit
 git config core.hooksPath .githooks
 git add -A && git commit -m "Enforce formatting, lints and warnings"
-```
-
-Also add the two tools to the dev container, at the same versions. The end of
-`.devcontainer/install-haskell.sh`:
-
-```sh
-{{#include ../../solutions/haskell/07-code-quality/.devcontainer/install-haskell.sh:27:}}
 ```
 
 </details>

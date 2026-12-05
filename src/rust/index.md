@@ -10,9 +10,8 @@ You should be comfortable with basic Rust: structs, `impl` blocks, `Result`
 and `?`, iterators, and modules. If not, [the Rust Book](https://doc.rust-lang.org/book/)
 chapters 1–9 are enough.
 
-You need git, a GitHub account, and either a container engine with the dev
-container CLI (see [the background chapter](../common/devcontainers.md)) or
-[rustup](https://rustup.rs) installed natively.
+You need git, a GitHub account, and [rustup](https://rustup.rs). Stage 1 walks you through
+installing it.
 
 ## The ecosystem at a glance
 
@@ -32,7 +31,7 @@ container CLI (see [the background chapter](../common/devcontainers.md)) or
 
 | # | Stage | You will learn |
 |---|-------|----------------|
-| 1 | [Isolated dev environment](01-dev-environment.md) | dev containers, pinning the toolchain |
+| 1 | [Development environment](01-dev-environment.md) | rustup, pinning the toolchain |
 | 2 | [Git repository & project layout](02-project-init.md) | `git init`, `.gitignore`, licensing, Cargo workspaces, GitHub |
 | 3 | [The library](03-library.md) | public API design, builders, errors, rustdoc |
 | 4 | [Unit tests](04-unit-tests.md) | unit tests, integration tests, doc tests, test vectors |

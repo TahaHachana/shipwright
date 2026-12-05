@@ -15,9 +15,8 @@ You should be comfortable with basic Go: packages, structs and methods,
 interfaces, `error` values, slices and maps. If not,
 [A Tour of Go](https://go.dev/tour/) is enough.
 
-You need git, a GitHub account, and either a container engine with the dev
-container CLI (see [the background chapter](../common/devcontainers.md)) or any
-recent Go from [go.dev/dl](https://go.dev/dl/).
+You need git, a GitHub account, and any
+recent Go from [go.dev/dl](https://go.dev/dl/). Stage 1 pins the exact release.
 
 ## The ecosystem at a glance
 
@@ -37,7 +36,7 @@ recent Go from [go.dev/dl](https://go.dev/dl/).
 
 | # | Stage | You will learn |
 |---|-------|----------------|
-| 1 | [Isolated dev environment](01-dev-environment.md) | dev containers, `go.mod`'s `go` and `toolchain` lines |
+| 1 | [Development environment](01-dev-environment.md) | `go.mod`'s `go` and `toolchain` lines |
 | 2 | [Git repository & project layout](02-project-init.md) | module paths, package at the root, `cmd/` for commands |
 | 3 | [The library](03-library.md) | functional options, error types, doc comments |
 | 4 | [Tests](04-unit-tests.md) | internal and external tests, table-driven tests, `testdata/`, examples |
