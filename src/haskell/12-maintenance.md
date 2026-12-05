@@ -3,7 +3,7 @@
 <div class="stage-goal">
 
 **Goal:** automated update checks for your actions and your Haskell
-dependencies, issue and pull request templates, Hackage revisions, and one full
+dependencies, issue and pull request templates, how Hackage revisions work, and one full
 maintenance cycle: a feature request becomes an issue, then a branch, a pull
 request, and finally the 0.1.1.0 release.
 
@@ -61,19 +61,22 @@ let CI run every GHC. Green means you can merge.
 
 ## Task 12.2 — Hackage revisions
 
-Imagine `text-2.2` is released tomorrow, and your package works with it
-unchanged. Users can't use `yourhandle-slug-0.1.0.0` with it, because its bounds
-say `<2.2`. You don't need a new release for that: Hackage lets maintainers
-*revise* the `.cabal` file of a published version, to change its dependency
-bounds and a few metadata fields.
+Your package isn't on Hackage, but revisions are a Haskell maintainer's
+everyday tool, so learn them now. Imagine `slug` were published, `text-2.2` is
+released tomorrow, and your package works with it unchanged. Users can't use
+`yourhandle-slug-0.1.0.0` with it, because its bounds say `<2.2`. You don't
+need a new release for that: Hackage lets maintainers *revise* the `.cabal`
+file of a published version, to change its dependency bounds and a few metadata
+fields.
 
 - [ ] you know where to edit a revision, and what can't be revised
 
 <details class="hint">
 <summary>Hint 1</summary>
 
-On your package's Hackage page, the maintainer's corner has **Edit package
-information**. Revisions can relax or tighten bounds, and fix the description
+On a package's Hackage page, the maintainer's corner has **Edit package
+information**. Browse the revisions of a popular package, such as
+<https://hackage.haskell.org/package/aeson-2.2.3.0/revisions/>, to see real ones. Revisions can relax or tighten bounds, and fix the description
 or links. They can't change code, the version or the package's modules. Every
 revision is public (`/package/yourhandle-slug-0.1.0.0/revisions/`), and cabal
 always uses the latest one. Tightening bounds is how you stop a solver from
@@ -83,6 +86,8 @@ picking an old version that is known to be broken.
 
 <details class="solution">
 <summary>Solution</summary>
+
+For a published package:
 
 1. Edit the bound in your repository too (`text >=2.0 && <2.3`), so the next
    release has it, and test it in CI.
@@ -161,7 +166,7 @@ Go through the full loop:
 
 - [ ] `SLUG_SEP=_ slug "a b"` prints `a_b`, and `--sep` still wins
 - [ ] the issue was closed automatically by the merge
-- [ ] release `v0.1.1.0` exists, on GitHub and on Hackage
+- [ ] release `v0.1.1.0` exists on GitHub
 
 <details class="hint">
 <summary>Hint 1 — optparse-applicative and the environment</summary>
@@ -232,7 +237,7 @@ cabal build all && git commit -am "Release 0.1.1.0"
 git push && git tag -a v0.1.1.0 -m "v0.1.1.0" && git push origin v0.1.1.0
 ```
 
-The release workflow publishes it on Hackage.
+The release workflow builds the binaries and tarballs and creates the GitHub release.
 
 </details>
 
@@ -250,7 +255,7 @@ shipwright-verify haskell 12
 
 You took a project from an empty directory to a maintained open source
 release: reproducible environment, clean history, tested library and CLI, CI on
-four GHC versions and three OSes, a package on Hackage, binary releases, and a
+four GHC versions and three OSes, a package ready for Hackage, binary releases, and a
 maintenance routine.
 
 Next steps:

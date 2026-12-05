@@ -15,6 +15,7 @@ check_grep "$release" 'tags:' "triggered by pushing a tag"
 check_grep "$release" 'uv version' "checks that the tag matches pyproject.toml"
 check_grep "$release" 'id-token: write' "publishes with trusted publishing (no API token)"
 check_grep "$release" 'environment:' "publishes from a protected environment"
+check_grep "$release" 'test\.pypi\.org' "publishes to TestPyPI" "repository-url: https://test.pypi.org/legacy/"
 check_grep "$release" 'contents: write' "can create the GitHub release"
 
 section "Tag v$version"
@@ -24,7 +25,7 @@ if ! in_ci; then
         check_run "GitHub release v$version exists" "watch the Release workflow in the Actions tab" gh release view "v$version"
     fi
     name="$(project_field name)"
-    if curl -fsS "https://pypi.org/pypi/$name/$version/json" >/dev/null 2>&1; then pass "$name $version is on PyPI"
-    else warn "$name $version is not on PyPI" "publishing to PyPI is optional; see task 11.4"; fi
+    if curl -fsS "https://test.pypi.org/pypi/$name/$version/json" >/dev/null 2>&1; then pass "$name $version is on TestPyPI"
+    else fail "$name $version is not on TestPyPI" "watch the Release workflow, and check the trusted publisher (task 11.2)"; fi
 fi
 warn_uncommitted

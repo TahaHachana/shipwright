@@ -93,3 +93,22 @@ jobs:
         run: >
           gh release create "$GITHUB_REF_NAME" dist/*
           --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md
+
+  crates-io:
+    name: Publish to crates.io
+    needs: release
+    # Optional (stage 11, task 11.5): runs only once you've set the repository
+    # variable PUBLISH_TO_CRATES_IO to true.
+    if: vars.PUBLISH_TO_CRATES_IO == 'true'
+    runs-on: ubuntu-latest
+    # Must match the trusted publisher configured on crates.io for each crate.
+    environment: crates-io
+    permissions:
+      id-token: write # trusted publishing: no API token stored anywhere
+    steps:
+      - uses: actions/checkout@v7
+      - uses: rust-lang/crates-io-auth-action@v1
+        id: auth
+      - run: cargo publish --workspace --locked
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}

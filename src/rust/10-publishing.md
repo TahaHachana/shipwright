@@ -3,12 +3,13 @@
 <div class="stage-goal">
 
 **Goal:** both crates ready for crates.io (unique names, complete metadata,
-license files inside the packages), published, and used from a separate
-project, from the registry and from source.
+license files inside the packages), a dry run that builds them from their
+packages, and your library used from a separate project.
 
 **Why it matters:** a library on a registry is one `cargo add` away for every
 Rust developer. Publishing is also permanent: once a version is up, it can be
 *yanked* but never deleted or changed. Packaging carefully is part of the job.
+The upload itself, which is optional, comes with the release in stage 11.
 
 </div>
 
@@ -116,47 +117,17 @@ dependency order, so the CLI is verified against the packaged library.
 
 </details>
 
-## Task 10.4 — Publish (for real, or not)
-
-Publishing is optional in this book. Your name will be on crates.io forever.
-If you go ahead:
-
-1. Log in to [crates.io](https://crates.io) with GitHub and verify your email.
-2. Create an API token (Account Settings → API Tokens) with the
-   `publish-new` and `publish-update` scopes, restricted to `yourhandle-*` crates.
-3. `cargo login` and paste it. It's stored in `~/.cargo/credentials.toml`,
-   never in the repository.
-4. Commit, then `cargo publish --workspace`.
-
-- [ ] `https://crates.io/crates/yourhandle-slug` exists, and docs.rs has built your docs
-
-<details class="hint">
-<summary>Hint 1 — mistakes</summary>
-
-Published by accident, or found a bad bug? `cargo yank --version 0.1.0 yourhandle-slug`
-stops *new* projects from picking that version. Existing lockfiles keep working.
-Then publish a fixed version. You can't overwrite a version.
-
-</details>
-
-<details class="hint">
-<summary>Hint 2 — later: publish from CI</summary>
-
-crates.io supports [trusted publishing](https://crates.io/docs/trusted-publishing):
-a GitHub Actions workflow gets a short-lived token through OIDC, so there's no
-long-lived secret to leak. Do it manually once first, then consider automating it.
-
-</details>
-
-## Task 10.5 — Be your own first user
+## Task 10.4 — Be your own first user
 
 Outside your repository, create a new binary project `blog-permalinks` that
-prints slugified permalinks for a few titles. Depend on your library in all three
+prints slugified permalinks for a few titles. Depend on your library in two
 ways, one at a time:
 
-1. from crates.io (if you published),
-2. from git, pinned to a tag or commit of your repository,
-3. from a local path to your checkout.
+1. from git, pinned to a commit of your repository (a tag, once stage 11 has
+   made one),
+2. from a local path to your checkout.
+
+If you publish in stage 11, come back and try the third way: from crates.io.
 
 - [ ] `cargo run` works with each source
 - [ ] you used the library *only* through its README. Anything confusing? Fix the README!
@@ -183,8 +154,8 @@ $ cargo run -q
 /blog/rust-2024-is-here
 ```
 
-`cargo install yourhandle-slug-cli` (or `cargo install --git <url> yourhandle-slug-cli`)
-does the same for the binary.
+`cargo install --git <url> yourhandle-slug-cli` (or, once published,
+`cargo install yourhandle-slug-cli`) does the same for the binary.
 
 </details>
 

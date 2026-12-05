@@ -30,14 +30,14 @@ jobs:
           path: dist/
           if-no-files-found: error
 
-  pypi:
-    name: Publish to PyPI
+  testpypi:
+    name: Publish to TestPyPI
     needs: build
     runs-on: ubuntu-latest
-    # Must match the trusted publisher configured on pypi.org.
+    # Must match the trusted publisher configured on test.pypi.org.
     environment:
-      name: pypi
-      url: https://pypi.org/p/yourhandle-slug
+      name: testpypi
+      url: https://test.pypi.org/p/yourhandle-slug
     permissions:
       id-token: write # trusted publishing: no API token stored anywhere
     steps:
@@ -47,10 +47,14 @@ jobs:
           path: dist/
       # Also uploads PEP 740 attestations (signed provenance) by default.
       - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          # A learning project belongs on TestPyPI. For a real project, delete
+          # this line (and rename the environment) to publish to PyPI.
+          repository-url: https://test.pypi.org/legacy/
 
   github-release:
     name: Create GitHub release
-    needs: pypi
+    needs: testpypi
     runs-on: ubuntu-latest
     permissions:
       contents: write # needed to create the release

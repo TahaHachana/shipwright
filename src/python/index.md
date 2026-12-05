@@ -48,7 +48,7 @@ You don't need a system Python: uv downloads the one you pin.
 | 8 | [Documentation & community files](08-docs.md) | README, CHANGELOG, CONTRIBUTING, SECURITY |
 | 9 | [Continuous integration](09-ci.md) | GitHub Actions, `setup-uv`, a Python-version matrix |
 | 10 | [Packaging & publishing](10-publishing.md) | metadata, wheels & sdists, TestPyPI, consuming your package |
-| 11 | [Releasing](11-release.md) | SemVer, tags, trusted publishing to PyPI, attestations |
+| 11 | [Releasing](11-release.md) | SemVer, tags, trusted publishing to TestPyPI, attestations |
 | 12 | [Maintenance](12-maintenance.md) | Dependabot, templates, the issue → PR → release loop |
 
 The reference solution for each stage is in

@@ -6,9 +6,9 @@
 and teaches the project, a changelog ready for the first release, and the files
 that tell people how to contribute and report security issues.
 
-**Why it matters:** your README becomes your PyPI page. Documentation decides
-whether anyone uses your package. Community files decide whether they
-contribute. See [Open source hygiene](../common/open-source-hygiene.md).
+**Why it matters:** your README becomes your package's page on the package
+index. Documentation decides whether anyone uses your package. Community files
+decide whether they contribute. See [Open source hygiene](../common/open-source-hygiene.md).
 
 </div>
 
@@ -37,8 +37,8 @@ from git.
 <details class="hint">
 <summary>Hint 1</summary>
 
-The README becomes the PyPI project description (`readme = "README.md"`), and
-PyPI renders it without your repository around it. Use absolute URLs for links
+The README becomes the project description on the package index
+(`readme = "README.md"`), which renders it without your repository around it. Use absolute URLs for links
 and images that should work there.
 
 </details>

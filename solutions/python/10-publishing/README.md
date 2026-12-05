@@ -11,8 +11,8 @@ Turn any text into a clean, URL-friendly slug — as a Python library or a comma
 ## Install the CLI
 
 ```sh
-uv tool install yourhandle-slug
-# or: pipx install yourhandle-slug
+uv tool install git+https://github.com/your-user/slug
+# or: pipx install git+https://github.com/your-user/slug
 ```
 
 ## Use the CLI
@@ -32,8 +32,8 @@ Run `slug --help` for all options. `python -m slug` works too.
 ## Use the library
 
 ```sh
-uv add yourhandle-slug
-# or: pip install yourhandle-slug
+uv add git+https://github.com/your-user/slug
+# or: pip install git+https://github.com/your-user/slug
 ```
 
 ```python

@@ -16,6 +16,11 @@ check_grep "$release" 'contents: write' "has permission to create releases"
 check_grep "$release" 'windows' "builds a Windows binary"
 check_grep "$release" 'apple-darwin|macos' "builds a macOS binary"
 check_grep "$release" 'sha256sum|shasum' "publishes checksums"
+if grep -q 'cargo publish' "$release" 2>/dev/null; then
+    check_grep "$release" 'id-token: write' "publishes to crates.io with trusted publishing (no API token)"
+else
+    warn "the workflow doesn't publish to crates.io" "optional: see task 11.5"
+fi
 
 section "Tag v$version"
 if in_ci; then

@@ -7,7 +7,7 @@ publish = false
 [dependencies]
 # Pick ONE of these three ways to depend on the library.
 #
-# 1. From crates.io (after you published it):
+# 1. From crates.io (if you published it in stage 11):
 # yourhandle-slug = "0.1"
 #
 # 2. From source, straight from your GitHub repository, pinned to a tag:

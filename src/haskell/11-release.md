@@ -4,12 +4,13 @@
 
 **Goal:** version 0.1.0.0, released properly: a dated changelog section, an
 annotated tag, a GitHub Release with binaries for Linux, macOS and Windows and
-their checksums, and the package and its documentation published on Hackage,
+their checksums, and the source and documentation tarballs Hackage would take,
 all by a workflow triggered by the tag.
 
 **Why it matters:** most users of a CLI don't have GHC installed. A release page
-with binaries is how they get your tool, and Hackage is how Haskell programmers
-get your library. A consistent, automated process is how you release often
+with binaries is how they get your tool. For a real package, Hackage is how
+Haskell programmers get your library; this book stops one step short of it (see
+[stage 10](10-publishing.md)), but the workflow is ready for it. A consistent, automated process is how you release often
 without mistakes. Read
 [Versions, changelogs and releases](../common/semver-and-changelogs.md) first.
 
@@ -69,20 +70,19 @@ that:
    on Windows),
 4. creates the GitHub Release with the changelog section as notes, all
    archives, and a `SHA256SUMS` file,
-5. publishes the package and its documentation on Hackage.
+5. attaches the source and documentation tarballs to the release too.
 
-Only the release job needs `contents: write`. The Hackage token is a secret.
+Only the release job needs `contents: write`.
 
 - [ ] the workflow file is committed and pushed **before** you tag
-- [ ] a `HACKAGE_TOKEN` secret exists in a `hackage` environment
 
 <details class="hint">
 <summary>Hint 1 — structure</summary>
 
-Four jobs chained with `needs:`: `check` → `build` (a matrix over the three
-OSes) → `release` → `hackage`. Builds hand their archives to the release job with
-`actions/upload-artifact` / `actions/download-artifact`. Publishing to Hackage
-comes last, because it's the step you can't undo.
+Four jobs chained with `needs:`: `check`, then `build` (a matrix over the three
+OSes) and `package` (the sdist and documentation tarballs) in parallel, then
+`release`. The jobs hand their files to the release job with
+`actions/upload-artifact` / `actions/download-artifact`.
 
 </details>
 
@@ -96,17 +96,6 @@ smaller. `$GITHUB_REF_NAME` is the tag name (`v0.1.0.0`), and
 
 </details>
 
-<details class="hint">
-<summary>Hint 3 — the secret</summary>
-
-Create an [environment](https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-deployments/managing-environments-for-deployment)
-named `hackage` in your repository settings, add the token there as
-`HACKAGE_TOKEN`, and set `environment: hackage` on the job. You can also require
-your approval before the job runs: a last look before an upload that can't be
-undone.
-
-</details>
-
 <details class="solution">
 <summary>Solution</summary>
 
@@ -114,22 +103,23 @@ undone.
 {{#include ../../solutions/haskell/11-release/.github/workflows/release.yml}}
 ```
 
-`--publish` makes these real uploads, not candidates. Hackage builds the
-documentation itself too, but that can take hours and sometimes fails for
-reasons outside your control. Uploading it yourself makes it available
-immediately.
+For a real package, this is where the upload goes: a `hackage` job after
+`release`, in a GitHub environment holding a `HACKAGE_TOKEN` secret, running
+`cabal upload --publish` on both tarballs. Publishing comes last because it's
+the one step you can't undo. Hackage builds documentation itself too, but that
+can take hours and sometimes fails, so maintainers upload their own.
 
 </details>
 
 ## Task 11.4 — Tag and release
 
 Commit everything, make sure CI is green on `main`, then create an **annotated**
-tag `v0.1.0.0` and push it. Watch the release workflow, then check the release page
-and Hackage: download a binary for your OS and verify its checksum.
+tag `v0.1.0.0` and push it. Watch the release workflow, then check the release
+page: download a binary for your OS and verify its checksum.
 
 - [ ] `git cat-file -t v0.1.0.0` prints `tag` (annotated, not lightweight)
-- [ ] the GitHub release has 3 archives and `SHA256SUMS`
-- [ ] `https://hackage.haskell.org/package/yourhandle-slug` shows 0.1.0.0 with its documentation
+- [ ] the GitHub release has 3 archives, the source and documentation tarballs,
+      and `SHA256SUMS`
 
 <details class="solution">
 <summary>Solution</summary>
@@ -147,10 +137,10 @@ gh release download v0.1.0.0 -p 'slug-v0.1.0.0-x86_64-linux.tar.gz' -p SHA256SUM
 sha256sum --check --ignore-missing SHA256SUMS
 ```
 
-The workflow failed *before* the Hackage job? Fix it on `main`, then delete and
-recreate the tag, **only** because nothing was published yet:
-`git push --delete origin v0.1.0.0 && git tag -d v0.1.0.0`. Once a version is on
-Hackage, it's there forever: release 0.1.0.1 instead.
+The workflow failed? Fix it on `main`, then delete and recreate the tag:
+`git push --delete origin v0.1.0.0 && git tag -d v0.1.0.0`. That's only
+acceptable because nobody has downloaded anything yet. For a real package, once
+a version is on Hackage it's there forever: you'd release 0.1.0.1 instead.
 
 </details>
 
