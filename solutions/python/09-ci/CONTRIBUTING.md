@@ -10,14 +10,7 @@ what you expected and what you got, plus `slug --version` and `python --version`
 
 ## Development setup
 
-The easiest way to get the right tools is the dev container:
-
-```sh
-devcontainer up --workspace-folder .
-devcontainer exec --workspace-folder . bash
-```
-
-Or install [uv](https://docs.astral.sh/uv/) and run `uv sync`: it installs the
+Install [uv](https://docs.astral.sh/uv/) and run `uv sync`: it installs the
 Python version from `.python-version`, creates `.venv`, and installs the project
 with its development dependencies, exactly as locked in `uv.lock`.
 

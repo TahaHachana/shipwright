@@ -58,8 +58,7 @@ Create a library project with uv, then make `pyproject.toml` honest:
 - **no personal data you don't want published**: uv copies your git name and
   email into `authors`, and they will appear on PyPI.
 
-Then create the environment and lockfile with `uv sync`, and append `uv sync` to
-the dev container's `postCreateCommand`.
+Then create the environment and lockfile with `uv sync`.
 
 - [ ] `src/slug/__init__.py` exists and `uv run python -c "import slug"` works
 - [ ] `uv.lock` exists

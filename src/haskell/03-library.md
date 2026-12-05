@@ -163,7 +163,6 @@ result. They show up nicely in the docs, and in stage 4 they become tests.
 Haddock prints a coverage report: `100% ( 16 / 16) in 'Text.Slug'`. Anything
 below 100% lists the undocumented names. Section headings in the export list
 (`-- * Options`) structure the generated page. `cabal haddock --open` opens it.
-From a container, open `dist-newstyle/.../index.html` from the host instead.
 
 </details>
 

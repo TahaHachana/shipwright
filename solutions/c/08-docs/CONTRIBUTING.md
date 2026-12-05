@@ -11,14 +11,7 @@ and CMake versions.
 
 ## Development setup
 
-The easiest way to get the right tools is the dev container:
-
-```sh
-devcontainer up --workspace-folder .
-devcontainer exec --workspace-folder . bash
-```
-
-Otherwise you need a C11 compiler, CMake 3.25 or later and
+You need a C11 compiler, CMake 3.25 or later and
 [uv](https://docs.astral.sh/uv/) (to run pinned versions of clang-format and
 clang-tidy). Then enable the git hooks once:
 

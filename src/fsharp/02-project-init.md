@@ -122,7 +122,6 @@ always flow one way.
 ## Task 2.5 — README, commit, publish
 
 Write a short `README.md`, commit, and push to a new public GitHub repository.
-Update the dev container's `postCreateCommand` to also run `dotnet restore`.
 
 - [ ] `git remote get-url origin` points to your repository
 

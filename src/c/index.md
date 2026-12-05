@@ -17,9 +17,8 @@ NUL-terminated `char` arrays, structs, and header files. If not,
 [*Modern C*](https://gustedt.gitlabpages.inria.fr/modern-c/) (free online) is
 excellent.
 
-You need git, a GitHub account, and either a container engine with the dev
-container CLI (see [the background chapter](../common/devcontainers.md)) or a C
-compiler with CMake 3.25+ installed natively, plus
+You need git, a GitHub account, and a C
+compiler with CMake 3.25+, plus
 [uv](https://docs.astral.sh/uv/) to run pinned versions of clang-format and
 clang-tidy.
 
@@ -27,7 +26,7 @@ clang-tidy.
 
 | Concern | C tool |
 |---------|--------|
-| Toolchain pin | the dev container image (there's no per-project compiler pin) |
+| Toolchain pin | none: minimum versions in `CMakeLists.txt`, a compiler matrix in CI |
 | Build system | [CMake](https://cmake.org) (alternatives: Meson, Make, Autotools) |
 | Configurations | `CMakePresets.json` |
 | Dependencies | `FetchContent` from source, or system packages / [vcpkg](https://vcpkg.io) / [Conan](https://conan.io) via `find_package` |
@@ -41,7 +40,7 @@ clang-tidy.
 
 | # | Stage | You will learn |
 |---|-------|----------------|
-| 1 | [Isolated dev environment](01-dev-environment.md) | the container as your toolchain pin |
+| 1 | [Development environment](01-dev-environment.md) | living without a toolchain pin |
 | 2 | [Git repository & project layout](02-project-init.md) | CMake targets, `include/` and `src/`, one source of truth for the version |
 | 3 | [The library](03-library.md) | a C API: status codes, explicit ownership, public vs. internal headers |
 | 4 | [Tests](04-unit-tests.md) | CTest, a minimal harness, generating C from JSON with CMake |

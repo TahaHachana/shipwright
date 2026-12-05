@@ -14,9 +14,8 @@ the package yourself. Doing that once teaches you how the whole system works.
 
 ## Task 5.1 — Get vcpkg
 
-In the dev container, the image's vcpkg is as old as the image. Update
-`postCreateCommand` to clone a fresh vcpkg into `~/.local/share/vcpkg`, and set
-`VCPKG_ROOT` to it with `containerEnv`. Natively:
+Clone vcpkg into `~/.local/share/vcpkg`, bootstrap it, and point `VCPKG_ROOT`
+at it (put the `export` in your shell profile):
 
 ```sh
 git clone https://github.com/microsoft/vcpkg ~/.local/share/vcpkg

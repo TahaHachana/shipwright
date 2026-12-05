@@ -18,15 +18,14 @@ You should be comfortable with modern C++: classes, references, `std::string`
 and `std::string_view`, `std::optional`, exceptions, and namespaces. If not,
 [A Tour of C++](https://www.stroustrup.com/tour3.html) is the right length.
 
-You need git, a GitHub account, and either a container engine with the dev
-container CLI or a C++20 compiler with CMake 3.25+ natively, plus
+You need git, a GitHub account, and a C++20 compiler with CMake 3.25+, plus
 [vcpkg](https://vcpkg.io) and [uv](https://docs.astral.sh/uv/).
 
 ## The ecosystem at a glance
 
 | Concern | C++ tool |
 |---------|----------|
-| Toolchain pin | the dev container image |
+| Toolchain pin | none: minimum versions in `CMakeLists.txt`, a compiler matrix in CI |
 | Build system | CMake (alternatives: Meson, Bazel) |
 | Package manager | [vcpkg](https://vcpkg.io) in manifest mode (alternative: [Conan](https://conan.io)) |
 | Manifest / lock | `vcpkg.json` with a `builtin-baseline` commit |
@@ -39,7 +38,7 @@ container CLI or a C++20 compiler with CMake 3.25+ natively, plus
 
 | # | Stage | You will learn |
 |---|-------|----------------|
-| 1 | [Isolated dev environment](01-dev-environment.md) | the container as toolchain pin, vcpkg inside it |
+| 1 | [Development environment](01-dev-environment.md) | minimum compilers instead of a toolchain pin |
 | 2 | [Git repository & project layout](02-project-init.md) | CMake targets for C++20 |
 | 3 | [The library](03-library.md) | value types, `string_view`, exceptions, a fluent `Options` |
 | 4 | [Tests](04-unit-tests.md) | Catch2, generators, `catch_discover_tests` |

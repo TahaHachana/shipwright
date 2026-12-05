@@ -17,9 +17,7 @@ You should be comfortable with basic Python: functions, classes, exceptions,
 modules and imports. Type hints help: we use them throughout. If not, the
 [official tutorial](https://docs.python.org/3/tutorial/) is enough.
 
-You need git, a GitHub account, and either a container engine with the dev
-container CLI (see [the background chapter](../common/devcontainers.md)) or
-[uv](https://docs.astral.sh/uv/getting-started/installation/) installed natively.
+You need git, a GitHub account, and [uv](https://docs.astral.sh/uv/getting-started/installation/).
 You don't need a system Python: uv downloads the one you pin.
 
 ## The ecosystem at a glance
@@ -40,7 +38,7 @@ You don't need a system Python: uv downloads the one you pin.
 
 | # | Stage | You will learn |
 |---|-------|----------------|
-| 1 | [Isolated dev environment](01-dev-environment.md) | dev containers, uv, `.python-version` |
+| 1 | [Development environment](01-dev-environment.md) | uv, `.python-version` |
 | 2 | [Git repository & project layout](02-project-init.md) | `pyproject.toml`, the `src/` layout, build backends, `uv.lock` |
 | 3 | [The library](03-library.md) | keyword-only APIs, exception hierarchies, type hints, docstrings |
 | 4 | [Tests](04-unit-tests.md) | pytest, parametrize, dependency groups, doctests |

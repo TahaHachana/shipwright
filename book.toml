@@ -22,3 +22,7 @@ runnable = false
 [output.html.fold]
 enable = true
 level = 1
+
+# Old URLs that readers may have bookmarked.
+[output.html.redirect]
+"/common/devcontainers.html" = "environments.html"

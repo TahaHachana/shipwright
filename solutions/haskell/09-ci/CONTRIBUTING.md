@@ -11,14 +11,7 @@ GHC version.
 
 ## Development setup
 
-The easiest way to get the right tools is the dev container:
-
-```sh
-devcontainer up --workspace-folder .
-devcontainer exec --workspace-folder . bash
-```
-
-Otherwise install [GHCup](https://www.haskell.org/ghcup/), then the GHC version
+Install [GHCup](https://www.haskell.org/ghcup/), then the GHC version
 named in `cabal.project` (`ghcup install ghc 9.10.3`), cabal, and the
 formatter and linter at the versions CI uses:
 

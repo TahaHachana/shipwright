@@ -88,8 +88,8 @@ list of commits. Say which versioning scheme you follow: the PVP.
 
 Add:
 
-- `CONTRIBUTING.md`: how to report bugs, set up the environment (container and
-  native, with the tool versions), enable the hooks, and the checks to run
+- `CONTRIBUTING.md`: how to report bugs, set up the environment
+  (with the tool versions), enable the hooks, and the checks to run
   before a pull request,
 - `CODE_OF_CONDUCT.md`: adopt the Contributor Covenant, with a contact address,
 - `SECURITY.md`: supported versions and a **private** reporting channel.

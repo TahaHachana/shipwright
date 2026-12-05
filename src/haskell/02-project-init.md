@@ -13,7 +13,7 @@ navigate. A license is what makes the code open source at all. See
 
 ## Task 2.1 — Initialize the repository
 
-In your project directory (inside the container, or natively), create a git
+In your project directory, create a git
 repository whose default branch is `main`, and add:
 
 - a `.gitignore` that ignores cabal's build directory,
@@ -153,7 +153,7 @@ cabal run slug
 ```
 
 The first build downloads Hackage's package list. That needs a `cabal update`,
-which the dev container ran for you.
+which you ran in stage 1.
 
 </details>
 

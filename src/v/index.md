@@ -6,7 +6,7 @@ stages, the V way.
 
 | # | Stage | What it will cover in V |
 |---|-------|------------------------------|
-| 1 | Isolated environment | dev container building V from a pinned commit or release |
+| 1 | Isolated environment | building V from a pinned commit or release |
 | 2 | Repository & layout | `v init`, `v.mod`, module layout, a `cmd/` program |
 | 3 | Library | public functions and structs, `!` result types, option structs with defaults |
 | 4 | Unit tests | `_test.v` files and `v test`, `assert` |

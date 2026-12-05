@@ -106,8 +106,8 @@ shipwright-verify c 12
 
 ## You shipped it 🎉
 
-You took a C library from an empty directory to a maintained release: a pinned
-container toolchain, a careful API with explicit ownership, generated test
+You took a C library from an empty directory to a maintained release: declared
+minimum toolchain versions, a careful API with explicit ownership, generated test
 vectors, a portable CLI, warnings, sanitizers and pinned linters, a compiler
 matrix in CI, a proper install with a CMake package, pkg-config and a versioned
 shared library, and source and binary releases.

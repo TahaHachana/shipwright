@@ -10,14 +10,7 @@ what you expected and what you got, plus `slug --version` and `dotnet --version`
 
 ## Development setup
 
-The easiest way to get the right tools is the dev container:
-
-```sh
-devcontainer up --workspace-folder .
-devcontainer exec --workspace-folder . bash
-```
-
-Or install the [.NET 10 SDK](https://dot.net); `global.json` selects a
+Install the [.NET 10 SDK](https://dot.net); `global.json` selects a
 compatible SDK. Then restore the local tools (Fantomas) and packages:
 
 ```sh
